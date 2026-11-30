@@ -2730,7 +2730,7 @@ function scanPanel(){const f=st.scanCode?findUnit(st.scanCode):null;
       :u.etat==='Hors service'?'<p class="muted small">Cet article est hors service : remettez-le en état « Bon » pour le louer.</p>'
       :`<div><b class="small">Remettre à un client</b>${cands.length?`<div class="list" style="gap:6px;margin-top:6px">${cands.map(c=>`<div class="invrow"><span><b>${esc(c.label)}</b><br><small>${c.need} à remettre</small></span><button class="btn btn-sm btn-accent" data-a="unitOut" data-k="${c.kind}" data-id="${c.id}">Remettre</button></div>`).join('')}</div>`:'<p class="muted small" style="margin-top:4px">Aucune réservation n\'attend cet article. Ajoutez-le d\'abord à la réservation du client (bouton « Ajouter de l\'équipement »).</p>'}</div>`}
       <details class="unitedit"><summary>Modifier l'article</summary>
-        <div class="grid2" style="margin-top:10px"><label class="field"><span>État</span><select data-unit="etat">${ETATS_U.map(e=>`<option ${u.etat===e?'selected':''}>${e}</option>`).join('')}</select></label><label class="field"><span>Note</span><input type="text" data-unit="note" value="${esc(u.note)}" placeholder="Ex. : semelle à refaire"></label></div>
+        <div class="grid2" style="margin-top:10px"><label class="field"><span>État</span><select data-unit="etat">${ETATS_U.map(e=>`<option ${u.etat===e?'selected':''}>${e}</option>`).join('')}</select></label><label class="field"><span>Note</span><input type="text" data-unit="note" value="${esc(u.note)}" placeholder="Ex. : semelle à refaire"></label><label class="field"><span>Lieu d'entreposage</span><input type="text" data-unit="lieu" value="${esc(u.lieu||'')}" placeholder="Ex. : Sac 3, Boîte 12" maxlength="40"></label></div>
         <div class="actions" style="margin-top:8px"><label class="btn btn-sm btn-plain" for="unitPhoto">${u.photo?'Changer la photo':'Prendre une photo'}</label><input id="unitPhoto" type="file" accept="image/*" capture="environment" hidden>${u.photo?'<button class="btn btn-sm btn-plain" data-a="unitPhotoX">Retirer la photo</button>':''}<button class="btn btn-sm btn-plain" data-a="itemEdit" data-i="${i.id}">Modifier le modèle et les prix</button></div></details></article>`}
   return `<div class="panel scanbox"><span class="eyebrow">Scanner un article</span><h3>Code QR</h3>
     <p class="muted small">Dans l'application sur votre cellulaire, ce bouton ouvre la caméra et lit le code QR collé sur l'article. Dans la démo, entrez le code ou choisissez-le dans la liste.</p>
@@ -2836,7 +2836,7 @@ function sheetsFrom(d){
   const paie=d.bookings.flatMap(b=>b.parts.map(p=>({'N°':b.ref,'Participant':p.userId?N(U(p.userId)):'Lien non utilisé','Montant ($)':p.amount,'Méthode':p.method||'','Payé':p.paid?'Oui':'Non','Date':p.paidAt||'','Facture':p.invNo||'','Payé par':p.coveredBy?N(U(p.coveredBy)):''})));
   const locC=d.bookings.flatMap(b=>Object.entries(b.rental||{}).map(([k,v])=>({'N°':b.ref,'Client':N(U(b.owner)),'Dates':b.sessions.map(s=>s.date).join(', '),'Article':IL(k),'Quantité':v})));
   const locL=(d.rentals||[]).map(r=>({'Client':N(U(r.userId)),'Période':KLBL[r.kind],'Du':r.from,'Au':r.to,'Équipement':Object.entries(r.items).map(([k,v])=>v+' × '+IL(k)).join(', '),'Montant ($)':r.amount,'Payée':r.paid?'Oui':'Non','Terminée':r.ended?'Oui':'Non'}));
-  const inv=d.inventory.flatMap(i=>(i.units||[]).map(u=>({'Code':u.code,'Catégorie':i.cat,'Technique':i.tech,'Marque':i.marque,'Modèle':i.modele,'Grandeur':i.taille,'État':u.etat,'Disponible':u.out?'Non (en location)':u.etat==='Hors service'||!i.actif?'Non (hors service)':'Oui','Chez':u.out?(u.out.kind==='b'?N(U((d.bookings.find(b=>b.id===u.out.id)||{}).owner)):N(U((d.rentals.find(r=>r.id===u.out.id)||{}).userId))):'','Note':u.note||'','Prix jour':i.prix.jour,'Prix semaine':i.prix.semaine||'','Prix mois':i.prix.mois,'Prix saison':i.prix.saison})));
+  const inv=d.inventory.flatMap(i=>(i.units||[]).map(u=>({'Code':u.code,'Catégorie':i.cat,'Technique':i.tech,'Marque':i.marque,'Modèle':i.modele,'Grandeur':i.taille,'État':u.etat,'Disponible':u.out?'Non (en location)':u.etat==='Hors service'||!i.actif?'Non (hors service)':'Oui','Chez':u.out?(u.out.kind==='b'?N(U((d.bookings.find(b=>b.id===u.out.id)||{}).owner)):N(U((d.rentals.find(r=>r.id===u.out.id)||{}).userId))):'','Lieu d\'entreposage':u.lieu||'','Note':u.note||'','Prix jour':i.prix.jour,'Prix semaine':i.prix.semaine||'','Prix mois':i.prix.mois,'Prix saison':i.prix.saison})));
   const dispo=d.slots.map(s=>({'Date':s.date,'Début':s.start,'Fin':s.end}));
   return [['Clients',clients],['Notes privées',notes],['Réservations',resa],['Séances',seances],['Paiements',paie],['Location avec cours',locC],['Locations longues',locL],['Inventaire',inv],['Disponibilités',dispo]]}
 async function excelOf(bk){if(!window.XLSX){flash('Le module Excel n\'est pas chargé');return}
@@ -3742,7 +3742,7 @@ adminInv=(old=>function(){const t=st.invTab||'inv';
     <div class="seg mini">${['Tous','Disponible','Réservé','Distribué','Hors service'].map(s=>`<button class="${sf===s?'on':''}" data-a="invSt" data-v="${s}">${s}${s==='Tous'?'':' ('+cnt(s)+')'}</button>`).join('')}</div>
     <div class="list" style="gap:6px">${list.map(i=>{const us=(i.units||[]).filter(u=>sf==='Tous'||unitStatus(i,u)[0]===sf);if(sf!=='Tous'&&!us.length)return '';
       return `<div class="invrow item"><span class="itemmain">${thumb(i)}<span><b>${esc(itemLabel(i))}</b> ${fixBadge(i)}<br><small>${money(i.prix.jour)} / jour · ${money(i.prix.semaine||0)} / semaine · ${money(i.prix.mois)} / mois · ${money(i.prix.saison)} / saison · valeur ${money(VAL(i))}</small>
-        <span class="codes">${us.map(u=>{const s=unitStatus(i,u);return `<button class="codechip st-${s[1]}" data-a="scanPick" data-c="${u.key}" title="${s[0]}">${esc(unitLabel(i,u))}<em>${s[0]}</em></button>`}).join('')}</span></span></span>
+        <span class="codes">${us.map(u=>{const s=unitStatus(i,u);return `<button class="codechip st-${s[1]}" data-a="scanPick" data-c="${u.key}" title="${s[0]}${u.lieu?' · '+esc(u.lieu):''}">${esc(unitLabel(i,u))}<em>${s[0]}${u.lieu?' · 📦 '+esc(u.lieu):''}</em></button>`}).join('')}</span></span></span>
         <span class="actions">${i.actif?'':'<span class="pill neutral">Hors service</span>'}<span class="stepper" title="Nombre de paires ou d'unités"><button data-a="invQ" data-i="${i.id}" data-d="-1" aria-label="Retirer">−</button><span>${(i.units||[]).length}</span><button data-a="invQ" data-i="${i.id}" data-d="1" aria-label="Ajouter">+</button></span><button class="btn-xs" data-a="itemEdit" data-i="${i.id}">Modifier</button></span></div>`}).join('')||'<div class="empty">Aucun équipement.</div>'}</div>`}
   return `<div class="stats four"><div class="stat"><b>${cnt('Disponible')}</b><span>disponibles</span></div><div class="stat"><b>${cnt('Réservé')}</b><span>réservés</span></div><div class="stat"><b>${cnt('Distribué')}</b><span>distribués</span></div><div class="stat"><b>${cnt('Hors service')}</b><span>hors service</span></div></div>
   <div class="actions" style="margin-bottom:12px"><button class="btn btn-accent" data-a="invTab" data-t="qr">Scanner un article</button></div>
@@ -3829,10 +3829,10 @@ scanPanel=function(){const f=st.scanCode?findUnit(st.scanCode):null;let res='';
         :cands.length?`<details class="unitedit" ${exp?'':'open'}><summary>Remettre à quelqu'un d'autre qui attend ${esc(i.cat.toLowerCase())}</summary><div class="list" style="gap:6px;margin-top:8px">${cands.map(c=>{const li=lineItem(c.l),lu=lineUnitObj(c.l);return `<div class="invrow"><span><b>${esc(c.l.whoName)}</b><br><small>${esc(rentPeriodTxt(c.r))} · prévu : ${lu?esc(unitLabel(li,lu)):'à attribuer'} (${esc(li.marque)} ${esc(li.taille)})</small></span><button class="btn btn-sm btn-plain" data-a="distSwap" data-r="${c.r.id}" data-l="${c.l.id}">Remettre celui-ci à la place</button></div>`}).join('')}</div></details>`:''}
         <div class="actions" style="margin-top:8px"><button class="btn btn-plain" data-a="otStart">Louer sur place à un client</button></div>`}
     res=`<article class="card scanres"><div class="row"><div style="display:flex;gap:12px;align-items:center">${u.photo?`<span class="thumb lg"><img src="${u.photo}" alt=""></span>`:thumb(i).replace('class="thumb"','class="thumb lg"')}<div><span class="eyebrow mono">${esc(side?codeFor(i,u,side):u.key)}${side?' · '+(side==='G'?'gauche':'droit'):''}</span><h3>${esc(itemLabel(i))}</h3>
-      <span class="pill ${STC[s[0]]==='info'?'neutral':STC[s[0]]}">${s[0]}</span> <span class="pill neutral">État : ${esc(u.etat)}</span> ${fixBadge(i)}</div></div><span class="qrbox" data-qr="${esc(side?codeFor(i,u,side):u.key)}" data-size="88"></span></div>
+      <span class="pill ${STC[s[0]]==='info'?'neutral':STC[s[0]]}">${s[0]}</span> <span class="pill neutral">État : ${esc(u.etat)}</span> ${u.lieu?`<span class="pill neutral">Entreposage : ${esc(u.lieu)}</span>`:''} ${fixBadge(i)}</div></div><span class="qrbox" data-qr="${esc(side?codeFor(i,u,side):u.key)}" data-size="88"></span></div>
       ${flow}
       <details class="unitedit"><summary>Modifier l'article</summary>
-        <div class="grid2" style="margin-top:10px"><label class="field"><span>État</span><select data-unit="etat">${ETATS_U.map(e=>`<option ${u.etat===e?'selected':''}>${e}</option>`).join('')}</select></label><label class="field"><span>Note</span><input type="text" data-unit="note" value="${esc(u.note)}" placeholder="Ex. : semelle à refaire"></label></div>
+        <div class="grid2" style="margin-top:10px"><label class="field"><span>État</span><select data-unit="etat">${ETATS_U.map(e=>`<option ${u.etat===e?'selected':''}>${e}</option>`).join('')}</select></label><label class="field"><span>Note</span><input type="text" data-unit="note" value="${esc(u.note)}" placeholder="Ex. : semelle à refaire"></label><label class="field"><span>Lieu d'entreposage</span><input type="text" data-unit="lieu" value="${esc(u.lieu||'')}" placeholder="Ex. : Sac 3, Boîte 12" maxlength="40"></label></div>
         <div class="actions" style="margin-top:8px"><label class="btn btn-sm btn-plain" for="unitPhoto">${u.photo?'Changer la photo':'Prendre une photo'}</label><input id="unitPhoto" type="file" accept="image/*" capture="environment" hidden>${u.photo?'<button class="btn btn-sm btn-plain" data-a="unitPhotoX">Retirer la photo</button>':''}<button class="btn btn-sm btn-plain" data-a="itemEdit" data-i="${i.id}">Modifier le modèle et les prix</button></div></details></article>`}
   return `<div class="panel scanbox" style="border-top-color:var(--line)"><span class="eyebrow">Avant chaque remise</span><h3>Scanner ${(db.settings.codeSym||'qr')==='bar'?'le code-barres':'le code QR'}</h3>
     <p class="muted small">Dans l'application, ce bouton ouvre la caméra. Le scan confirme la bonne personne, la date de retour, et met l'article en « Distribué ». Dans la démo, entrez le code ou choisissez-le.</p>
@@ -4660,7 +4660,7 @@ Object.assign(EN5,{'Version 3 (navigation repensée).':'Version 3 (redesigned na
 async function invXls(){if(!window.XLSX){flash('Le module Excel n\'est pas chargé');return}
   const compat=i=>i.cat==='Skis'?(i.fix||''):i.cat==='Bottes'&&i.compat?['SNS','NNN'].filter(k=>i.compat[k]).join(' + '):'';
   const units=db.inventory.flatMap(i=>(i.units||[]).map(u=>{const s=unitStatus(i,u)[0];const ur=unitRental(u.key);const r=ur&&ur.r;
-    return {'Code':unitLabel(i,u),'Catégorie':i.cat,'Technique':i.tech,'Marque':i.marque,'Modèle':String(i.modele).replace(' (exemple)',''),'Grandeur':i.taille,'Fixation / compatibilité':compat(i),'Base de retenue':gripOk(i)?GRIPS[i.grip||'fart']:'','État':u.etat,'Statut':s,
+    return {'Code':unitLabel(i,u),'Catégorie':i.cat,'Technique':i.tech,'Marque':i.marque,'Modèle':String(i.modele).replace(' (exemple)',''),'Grandeur':i.taille,'Fixation / compatibilité':compat(i),'Base de retenue':gripOk(i)?GRIPS[i.grip||'fart']:'','État':u.etat,'Lieu d\'entreposage':u.lieu||'','Statut':s,
       'Chez / réservé pour':ur?(ur.l.whoName||name(userById(r.userId))):'','Client':r?name(userById(r.userId)):'','Période':r?rentPeriodTxt(r):'','Remis le':ur&&ur.l.dist?ur.l.dist:'','Retour prévu':ur&&ur.l.due?ur.l.due:(r?rentDates(r).slice(-1)[0]:''),
       'Valeur de remplacement ($)':VAL(i),'Prix jour ($)':i.prix.jour,'Prix semaine ($)':i.prix.semaine||'','Prix mois ($)':i.prix.mois,'Prix saison ($)':i.prix.saison,'Note':u.note||'','Article actif':i.actif?'Oui':'Non'}}));
   const items=db.inventory.map(i=>{const us=i.units||[];const c=k=>us.filter(u=>unitStatus(i,u)[0]===k).length;
@@ -4670,11 +4670,11 @@ async function invXls(){if(!window.XLSX){flash('Le module Excel n\'est pas charg
   const wb=XLSX.utils.book_new();const add=(rows,n)=>{const ws=XLSX.utils.json_to_sheet(rows.length?rows:[{'(aucune donnée)':''}]);ws['!cols']=Object.keys(rows[0]||{x:1}).map(k=>({wch:Math.min(42,Math.max(10,k.length+2,...rows.map(r=>String(r[k]??'').length)))}));if(rows.length)ws['!autofilter']={ref:ws['!ref']};XLSX.utils.book_append_sheet(wb,ws,n)};
   add([{'Inventaire au':nowStr(),'Unités':tot('Unités'),'Disponibles':tot('Disponibles'),'Réservées':tot('Réservées'),'Distribuées':tot('Distribuées'),'Hors service':tot('Hors service'),'Valeur totale ($)':tot('Valeur totale ($)')}],'Résumé');
   add(items,'Par article');{const ws=XLSX.utils.json_to_sheet(units,{header:H_U});ws['!cols']=H_U.map(k=>({wch:Math.min(42,Math.max(DV_U[k]?14:10,k.length+2,...units.map(r=>String(r[k]??'').length)))}));ws['!autofilter']={ref:'A1:'+colL(H_U.length-1)+Math.max(1,units.length+1)};ws['!freeze']={xSplit:1,ySplit:1};XLSX.utils.book_append_sheet(wb,ws,'Par unité')}add(rents,'Locations en cours');
-  {const ins=XLSX.utils.aoa_to_sheet([["Comment compléter ce fichier puis le réimporter"], [""], ["1. Travaillez dans l'onglet « Par unité » : une ligne par paire de skis, paire de bottes, paire de bâtons ou article. Les colonnes Catégorie, Technique, Fixation, Base de retenue, État, Statut et Article actif ont un menu déroulant : cliquez sur la cellule puis sur la flèche."], ["2. Pour AJOUTER de l'équipement : nouvelle ligne avec la colonne Code VIDE. Obligatoire : Catégorie (Skis, Bottes, Bâtons, Autre), Marque, Grandeur."], ["   Conseillé : Technique (Classique, Patin, Les deux), Modèle, Fixation (skis : NNN ou SNS; bottes : NNN, SNS ou NNN + SNS), Base de retenue (à farter, écailles, peaux), État, prix et valeur."], ["   Plusieurs unités identiques : ajoutez une colonne « Quantité » avec le nombre, ou faites une ligne par unité. Les codes d'inventaire sont créés à l'import."], ["3. Pour MODIFIER une unité existante : gardez son Code et changez État, Note, Modèle, Fixation, Base de retenue, prix, valeur ou Article actif (Oui/Non)."], ["   Catégorie, Technique, Marque et Grandeur d'une unité existante forment son code : changez-les dans l'application (Modifier)."], ["4. Les colonnes Statut, Chez / réservé pour, Client, Période, Remis le et Retour prévu sont informatives et ne sont pas importées."], ["5. Supprimer une ligne du fichier ne supprime rien dans l'application. Retirez les lignes d'exemple avant d'importer dans la vraie plateforme."], ["6. Dans l'application : Inventaire > Importer un fichier Excel. Un aperçu s'affiche avant que quoi que ce soit change."]]);ins['!cols']=[{wch:130}];XLSX.utils.book_append_sheet(wb,ins,'Instructions')}
+  {const ins=XLSX.utils.aoa_to_sheet([["Comment compléter ce fichier puis le réimporter"], [""], ["1. Travaillez dans l'onglet « Par unité » : une ligne par paire de skis, paire de bottes, paire de bâtons ou article. Les colonnes Catégorie, Technique, Fixation, Base de retenue, État, Statut et Article actif ont un menu déroulant : cliquez sur la cellule puis sur la flèche."], ["2. Pour AJOUTER de l'équipement : nouvelle ligne avec la colonne Code VIDE. Obligatoire : Catégorie (Skis, Bottes, Bâtons, Autre), Marque, Grandeur."], ["   Conseillé : Technique (Classique, Patin, Les deux), Modèle, Fixation (skis : NNN ou SNS; bottes : NNN, SNS ou NNN + SNS), Base de retenue (à farter, écailles, peaux), État, prix et valeur."], ["   Plusieurs unités identiques : ajoutez une colonne « Quantité » avec le nombre, ou faites une ligne par unité. Les codes d'inventaire sont créés à l'import."], ["3. Pour MODIFIER une unité existante : gardez son Code et changez État, Lieu d'entreposage (numéro du sac ou de la boîte), Note, Modèle, Fixation, Base de retenue, prix, valeur ou Article actif (Oui/Non)."], ["   Catégorie, Technique, Marque et Grandeur d'une unité existante forment son code : changez-les dans l'application (Modifier)."], ["4. Les colonnes Statut, Chez / réservé pour, Client, Période, Remis le et Retour prévu sont informatives et ne sont pas importées."], ["5. Supprimer une ligne du fichier ne supprime rien dans l'application. Retirez les lignes d'exemple avant d'importer dans la vraie plateforme."], ["6. Dans l'application : Inventaire > Importer un fichier Excel. Un aperçu s'affiche avant que quoi que ce soit change."]]);ins['!cols']=[{wch:130}];XLSX.utils.book_append_sheet(wb,ins,'Instructions')}
 
   await offerFile('inventaire-'+today()+'.xlsx',new Blob([xlsxDV(XLSX.write(wb,{bookType:'xlsx',type:'array'}),wb.SheetNames.indexOf('Par unité'),H_U,DV_U,Math.max(500,units.length+300))]))}
 /* ---------- Excel : menus déroulants (validation de données) dans l'onglet Par unité ---------- */
-const H_U=['Code','Catégorie','Technique','Marque','Modèle','Grandeur','Fixation / compatibilité','Base de retenue','État','Statut','Chez / réservé pour','Client','Période','Remis le','Retour prévu','Valeur de remplacement ($)','Prix jour ($)','Prix semaine ($)','Prix mois ($)','Prix saison ($)','Note','Article actif'];
+const H_U=['Code','Catégorie','Technique','Marque','Modèle','Grandeur','Fixation / compatibilité','Base de retenue','État','Lieu d\'entreposage','Statut','Chez / réservé pour','Client','Période','Remis le','Retour prévu','Valeur de remplacement ($)','Prix jour ($)','Prix semaine ($)','Prix mois ($)','Prix saison ($)','Note','Article actif'];
 const DV_U={'Catégorie':{l:['Skis','Bottes','Bâtons','Autre'],t:'Type d\'équipement',p:'Choisissez Skis, Bottes, Bâtons ou Autre.'},
   'Technique':{l:['Classique','Patin','Les deux'],t:'Technique',p:'Classique, Patin ou Les deux.'},
   'Fixation / compatibilité':{l:['NNN','SNS','NNN + SNS'],t:'Fixation',p:'Skis : NNN ou SNS. Bottes : NNN, SNS ou NNN + SNS. Vide pour bâtons et autres.'},
@@ -19911,7 +19911,7 @@ modalV=(old=>function(u){if(st.fidjiOv)return `<div class="ov" role="dialog" ari
 NI.upload=SV('<path d="M12 16V4"/><path d="M7 9l5-5 5 5"/><path d="M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/>');
 const IMPN=s=>deacc(String(s??'')).toLowerCase().replace(/[^a-z0-9]/g,'');
 const IMPCOL={code:['code','ndinventaire','noinventaire','numerodinventaire','numero'],cat:['categorie','category'],tech:['technique'],marque:['marque','brand'],modele:['modele','model'],
-  taille:['grandeur','taille','longueur','pointure','size'],fix:['fixationcompatibilite','fixation','compatibilite'],grip:['basederetenue','retenue','zonederetenue'],etat:['etat'],note:['note','notes','commentaire'],
+  taille:['grandeur','taille','longueur','pointure','size'],fix:['fixationcompatibilite','fixation','compatibilite'],grip:['basederetenue','retenue','zonederetenue'],etat:['etat'],lieu:['lieudentreposage','entreposage','lieu','rangement','emplacement','sac','boite'],note:['note','notes','commentaire'],
   valeur:['valeurderemplacement','valeurderemplacementdollars','valeur'],jour:['prixjour'],semaine:['prixsemaine'],mois:['prixmois'],saison:['prixsaison'],actif:['articleactif','actif'],qty:['quantite','qte','nombre','nombredunites']};
 function impCols(hdr){const m={};hdr.forEach((h,ix)=>{const n=IMPN(h);for(const [k,al] of Object.entries(IMPCOL))if(m[k]==null&&al.includes(n))m[k]=ix});return m}
 const impNum=v=>{if(v===''||v==null)return null;if(typeof v==='number')return v;const s=String(v).replace(/\s|\$/g,'').replace(',','.');const n=parseFloat(s);return isFinite(n)?n:NaN};
@@ -19936,11 +19936,12 @@ function impPlan(sheet){const C=sheet.cols;const has=k=>C[k]!=null;const cell=(r
     const code=String(cell(row,'code')).trim();const hit=code?codeMap[IMPN(code)]:null;
     const etatRaw=cell(row,'etat'),etat=impEtat(etatRaw);if(etat===undefined)P.warns.push(`Ligne ${line} : état « ${etatRaw} » non reconnu, « Bon » utilisé.`);
     const num={};for(const k of ['jour','semaine','mois','saison','valeur']){const n=impNum(cell(row,k));if(Number.isNaN(n)){P.warns.push(`Ligne ${line} : montant « ${cell(row,k)} » illisible (${k==='valeur'?'valeur de remplacement':'prix '+k}), ignoré.`)}else if(n!=null)num[k]=Math.max(0,Math.round(n*100)/100)}
-    const actif=impActif(cell(row,'actif'));const note=has('note')?String(cell(row,'note')).trim():null;
+    const actif=impActif(cell(row,'actif'));const note=has('note')?String(cell(row,'note')).trim():null;const lieu=has('lieu')?String(cell(row,'lieu')).trim().slice(0,40):null;
     if(hit){const {i,u}=hit;if(P.seen.has(u.key)){P.warns.push(`Ligne ${line} : le code ${code} apparaît plus d'une fois, seule la première ligne est retenue.`);return}P.seen.add(u.key);
       const ch=[];const us={};const is={};
       if(etat&&etat!==u.etat){us.etat=etat;ch.push(`état : ${u.etat} → ${etat}`)}
       if(note!=null&&note!==(u.note||'')){us.note=note;ch.push(note?`note : « ${note} »`:'note effacée')}
+      if(lieu!=null&&lieu!==(u.lieu||'')){us.lieu=lieu;ch.push(lieu?`lieu d'entreposage : ${lieu}`:'lieu d\'entreposage effacé')}
       const dif=(a,b)=>String(a??'').trim().toLowerCase()!==String(b??'').trim().toLowerCase();
       const ignored=[['cat','Catégorie',i.cat],['marque','Marque',i.marque],['taille','Grandeur',i.taille]].filter(([k,,v])=>has(k)&&String(cell(row,k)).trim()&&dif(k==='cat'?impCat(cell(row,k)):cell(row,k),v)).map(x=>x[1]);
       const tch=impTech(cell(row,'tech'));if(has('tech')&&tch&&tch!==i.tech)ignored.push('Technique');
@@ -19965,7 +19966,7 @@ function impPlan(sheet){const C=sheet.cols;const has=k=>C[k]!=null;const cell=(r
     const o={cat,tech,marque,modele:impModel(cell(row,'modele')),taille};
     if(cat==='Skis')o.fix=impFix(cell(row,'fix'),marque);if(cat==='Bottes')o.compat=impCompat(cell(row,'fix'),marque);
     if(gripOk(o)){const g=impGrip(cell(row,'grip'));if(g===undefined)P.warns.push(`Ligne ${line} : base de retenue « ${cell(row,'grip')} » non reconnue, « à farter » utilisée.`);o.grip=g||(/skin/i.test(o.modele)?'peau':'fart')}
-    const unit={etat:etat||'Bon',note:note||'',qty,line};const key=impKey(o);
+    const unit={etat:etat||'Bon',note:note||'',lieu:lieu||'',qty,line};const key=impKey(o);
     const ex=db.inventory.find(i=>impKey(i)===key);
     if(ex){P.add.push({i:ex,unit})}
     else{let n=newByKey[key];if(!n){n=newByKey[key]={id:uid(),...o,qty:0,actif:actif==null?true:actif,photo:null,prix:{jour:num.jour??15,semaine:num.semaine??45,mois:num.mois??70,saison:num.saison??180},units:[],_rows:[]};
@@ -20005,7 +20006,7 @@ MOD3.invImp=function(u,m){const I=st.imp||{};
 A.invImpGo=function(){const P=st.imp&&st.imp.P;if(!P)return;makeBackup(nowStr(),'manuel');
   P.upd.forEach(x=>Object.assign(x.u,x.us));
   P.itemUpd.forEach(S=>Object.entries(S.set).forEach(([k,v])=>{if(k.startsWith('prix.'))S.i.prix[k.slice(5)]=v;else S.i[k]=v}));
-  const addUnits=(i,r)=>{const n0=(i.units||[]).length;setUnits(i,n0+r.qty);i.units.slice(n0).forEach(u=>{u.etat=r.etat;u.note=r.note})};
+  const addUnits=(i,r)=>{const n0=(i.units||[]).length;setUnits(i,n0+r.qty);i.units.slice(n0).forEach(u=>{u.etat=r.etat;u.note=r.note;if(r.lieu)u.lieu=r.lieu})};
   P.add.forEach(a=>addUnits(a.i,a.unit));
   P.newItems.forEach(n=>{const rows=n._rows;delete n._rows;db.inventory.push(n);rows.forEach(r=>addUnits(n,r))});
   db.inventory.forEach(i=>syncQty(i));save();const msg=`Inventaire importé : ${P.nNewUnits} unité(s) ajoutée(s), ${P.upd.length+P.itemUpd.length} modification(s)`;st.imp=null;st.modal=null;render();flash(msg)};
@@ -24022,7 +24023,7 @@ document.head.insertAdjacentHTML('beforeend',`<style>
        recherche, « Tout cocher » (liste filtrée) et « Tout retirer » (avec confirmation). Dans la mise en place et la page Centres.
    D6. Calendrier : « + Compétition » dans la barre du calendrier et dans le jour touché (date déjà remplie), import Coupe Québec. */
 {
-const FC_BUILD='2026-11-30-v7i';                 /* à changer à chaque nouvelle version, avec le fichier version.txt */
+const FC_BUILD='2026-11-30-v7j';                 /* à changer à chaque nouvelle version, avec le fichier version.txt */
 const FC_BUILD_LBL='21 nov. 2026 · Factures : prix après rabais, export comptable mensuel, factures reçues à valider, logo selon l\'émetteur · Paiements réels v2 (rabais personnels (location gratuite avec carte enregistrée sans frais, part d\'un partenaire, ventes de FidjiCoach : abonnement direct, Athlète Plus, forfaits Solo et Pro); réglage « Web et application », sortie ajoutée à la main, lieu par défaut « Sans lieu précis »; pas de disponibilités en double, prévision du jour du cours, test Ruffier réparé; météo Environnement et Changement climatique Canada, Météo et Centres dans le menu, club retiré de cet appareil à la déconnexion; pied de page FidjiCoach, prix en dollars canadiens, frais estimés 3,1 % + 0,30 $, remboursement complet = cours annulé, paiements désactivés dans la démo, mention CAD sur les factures)';
 window.FC_BUILD=FC_BUILD;
 const C8={newer:null,told:false,hiddenAt:0,sw:null,busy:false};
@@ -28084,5 +28085,30 @@ try{
 }catch(e){console.warn('Anglais v7c : traduction au vol',e)}
 })();
 
+</script>
+
+<script>
+/* ================= v7j (30 nov. 2026) : lieu d'entreposage par unité + recherche dans l'inventaire =================
+   Chaque unité (paire de skis, de bottes, de bâtons) peut porter un lieu d'entreposage (« Sac 3 », « Boîte 12 ») :
+   champ dans « Modifier l'article », pastille dans l'inventaire, colonne dans l'export et l'import (Excel et Google Sheets).
+   La recherche filtre les articles et leurs unités à l'écran (code, marque, modèle, grandeur, statut, lieu), sans rien modifier. */
+(function(){
+const nz=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+function apply(){const inp=document.getElementById('fcInvQ');if(!inp)return;const q=nz(st.fcInvQ||'').trim();const words=q.split(/\s+/).filter(Boolean);let n=0,tot=0;
+  inp.closest('.fcinvq').parentNode.querySelectorAll('.invrow.item').forEach(r=>{const head=nz((r.querySelector('.itemmain b')||{}).textContent);let any=false;
+    r.querySelectorAll('.codechip').forEach(c=>{tot++;const t=head+' '+nz(c.textContent)+' '+nz(c.title);const ok=words.every(w=>t.includes(w));c.style.display=ok?'':'none';if(ok){any=true;n++}});
+    if(!r.querySelector('.codechip'))any=words.every(w=>head.includes(w));
+    r.style.display=any?'':'none'});
+  const o=document.getElementById('fcInvQn');if(o)o.textContent=q?(n+' unité'+(n>1?'s':'')+' sur '+tot):''}
+invPart=(old=>function(t){let h=old(t);if(t==='inv'&&h.indexOf('invrow item')>=0&&h.indexOf('id="fcInvQ"')<0){
+    const box=`<div class="fcinvq"><label class="field" style="margin:0;flex:1 1 240px"><span>Chercher dans l'inventaire</span><input id="fcInvQ" type="search" autocomplete="off" placeholder="Code, marque, grandeur ou lieu d'entreposage (ex. : Sac 3)" value="${esc(st.fcInvQ||'')}"></label><small id="fcInvQn" class="muted" aria-live="polite"></small></div>`;
+    const k=h.indexOf('<div class="invrow item">');const j=h.lastIndexOf('<div',k-1);const at=j>=0&&/class="list/.test(h.slice(j,k))?j:k;h=h.slice(0,at)+box+h.slice(at)}
+  return h})(invPart);
+document.addEventListener('input',e=>{if(e.target&&e.target.id==='fcInvQ'){st.fcInvQ=e.target.value;apply()}});
+render=(old=>function(){const r=old.apply(this,arguments);try{if(st.fcInvQ)apply()}catch(e){}return r})(render);
+const s=document.createElement('style');s.textContent='.fcinvq{display:flex;gap:10px 14px;align-items:flex-end;flex-wrap:wrap;margin:0 0 12px}.fcinvq small{padding-bottom:10px}';document.head.appendChild(s);
+Object.assign(EN5,{"Lieu d'entreposage":"Storage location","Ex. : Sac 3, Boîte 12":"E.g.: Bag 3, Box 12","Chercher dans l'inventaire":"Search the inventory","Code, marque, grandeur ou lieu d'entreposage (ex. : Sac 3)":"Code, brand, size or storage location (e.g.: Bag 3)"});
+try{EN5RX.unshift([/^Entreposage : (.+)$/,'Storage: $1'])}catch(e){}
+})();
 </script>
 </body></html>
