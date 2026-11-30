@@ -24018,7 +24018,7 @@ document.head.insertAdjacentHTML('beforeend',`<style>
        recherche, « Tout cocher » (liste filtrée) et « Tout retirer » (avec confirmation). Dans la mise en place et la page Centres.
    D6. Calendrier : « + Compétition » dans la barre du calendrier et dans le jour touché (date déjà remplie), import Coupe Québec. */
 {
-const FC_BUILD='2026-11-21-v7g';                 /* à changer à chaque nouvelle version, avec le fichier version.txt */
+const FC_BUILD='2026-11-29-v7h';                 /* à changer à chaque nouvelle version, avec le fichier version.txt */
 const FC_BUILD_LBL='21 nov. 2026 · Factures : prix après rabais, export comptable mensuel, factures reçues à valider, logo selon l\'émetteur · Paiements réels v2 (rabais personnels (location gratuite avec carte enregistrée sans frais, part d\'un partenaire, ventes de FidjiCoach : abonnement direct, Athlète Plus, forfaits Solo et Pro); réglage « Web et application », sortie ajoutée à la main, lieu par défaut « Sans lieu précis »; pas de disponibilités en double, prévision du jour du cours, test Ruffier réparé; météo Environnement et Changement climatique Canada, Météo et Centres dans le menu, club retiré de cet appareil à la déconnexion; pied de page FidjiCoach, prix en dollars canadiens, frais estimés 3,1 % + 0,30 $, remboursement complet = cours annulé, paiements désactivés dans la démo, mention CAD sur les factures)';
 window.FC_BUILD=FC_BUILD;
 const C8={newer:null,told:false,hiddenAt:0,sw:null,busy:false};
@@ -24582,8 +24582,8 @@ const dGet=()=>{try{return JSON.parse(localStorage.getItem(DKEY)||'null')}catch(
 const dSet=v=>{try{v?localStorage.setItem(DKEY,JSON.stringify(v)):localStorage.removeItem(DKEY)}catch(e){}};
 R.demoCode=null;
 try{const u=new URL(location.href);const c=u.searchParams.get('demo');if(c){if(String(c).toLowerCase()==='off'){dSet(null)}else R.demoCode=decodeURIComponent(c).trim();u.searchParams.delete('demo');history.replaceState(null,'',u.pathname+(u.search||'')+location.hash)}}catch(e){}
-async function demoLogin(code,as){busyOn(as==='client'?'Ouverture du client démo…':'Ouverture de la démo FidjiCoach…');
-  try{const {data,error}=await R.sb.functions.invoke('demo-login',{body:{action:'login',code,as}});
+async function demoLogin(code,as,sw){busyOn(as==='client'?'Ouverture du client démo…':'Ouverture de la démo FidjiCoach…');
+  try{const {data,error}=await R.sb.functions.invoke('demo-login',{body:{action:'login',code,as,switch:!!sw}});
     if(error){let m=error.message;try{const j=await error.context.json();if(j&&j.error)m=j.error}catch(_){}throw new Error(m)}
     if(!data||!data.token_hash)throw new Error((data&&data.error)||'Démo indisponible');
     try{await R.sb.auth.signOut()}catch(e){}resetLocal();
@@ -24595,7 +24595,7 @@ async function demoLogin(code,as){busyOn(as==='client'?'Ouverture du client dém
     busyOff();afterLogin();window.scrollTo(0,0);flash(as==='client'?'Vous voyez maintenant la plateforme comme le client démo':'Bienvenue dans la démo FidjiCoach : vous êtes l\'entraîneur démo');return true}
   catch(e){busyOff();console.error(e);dSet(null);flash('Démo : '+(/Failed to send|fetch|network/i.test(e.message||'')?'la démo ne répond pas pour le moment. Réessayez plus tard.':(e.message||e)));render();return false}}
 bootReal=(old=>async function(){await old();try{if(R.demoCode){const c=R.demoCode;R.demoCode=null;await demoLogin(c,'coach')}}catch(e){console.warn(e)}})(bootReal);
-A.fcDemoAs=async d=>{const D=dGet();if(!D||!D.code){flash('Rouvrez le lien de démonstration.');return}await demoLogin(D.code,d.v==='client'?'client':'coach')};
+A.fcDemoAs=async d=>{const D=dGet();if(!D||!D.code){flash('Rouvrez le lien de démonstration.');return}await demoLogin(D.code,d.v==='client'?'client':'coach',true)};
 A.fcDemoQuit=async()=>{dSet(null);try{await R.sb.auth.signOut()}catch(e){}try{localStorage.removeItem(CKEY)}catch(e){}resetLocal();location.replace(location.pathname)};
 A.logout=(old=>async function(){const D=dGet();if(D){dSet(null);try{localStorage.removeItem(CKEY)}catch(e){}}return old.apply(this,arguments)})(A.logout);
 document.head.insertAdjacentHTML('beforeend',`<style id="c9demo">
