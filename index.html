@@ -22153,7 +22153,7 @@ loadCoachSide=(old=>async function(){R.invSeen=false;R.invHash=null;R.privInv=nu
     const loc=db.inventory||[];const ph=new Map(loc.map(i=>[i.id,i.photo]));
     const take=()=>{db.inventory=on.map(i=>Object.assign({},i,{photo:i.photo||ph.get(i.id)||null}));db.invAt=onAt;fcPersist()};
     let changed=false;
-    if(on&&on.length&&(!loc.length||onAt>(Number(db.invAt)||0))){take();changed=true}
+    if(on&&((on.length&&(!loc.length||onAt>(Number(db.invAt)||0)))||(!on.length&&loc.length&&onAt>(Number(db.invAt)||0)))){take();changed=true} /* v7k : un inventaire vidé en ligne (plus récent) vide aussi cet appareil */
     else if(!on&&!loc.length&&(R.pubRentItems||[]).length){
       /* aucune copie privée (inventaire saisi avant Corrections 23) et appareil vide : on reconstruit les articles publiés */
       db.inventory=R.pubRentItems.map(i=>Object.assign({units:[],photo:null,actif:true},i));db.invAt=Date.now();fcPersist();changed=true}
@@ -24023,7 +24023,7 @@ document.head.insertAdjacentHTML('beforeend',`<style>
        recherche, « Tout cocher » (liste filtrée) et « Tout retirer » (avec confirmation). Dans la mise en place et la page Centres.
    D6. Calendrier : « + Compétition » dans la barre du calendrier et dans le jour touché (date déjà remplie), import Coupe Québec. */
 {
-const FC_BUILD='2026-11-30-v7j';                 /* à changer à chaque nouvelle version, avec le fichier version.txt */
+const FC_BUILD='2026-11-30-v7k';                 /* à changer à chaque nouvelle version, avec le fichier version.txt */
 const FC_BUILD_LBL='21 nov. 2026 · Factures : prix après rabais, export comptable mensuel, factures reçues à valider, logo selon l\'émetteur · Paiements réels v2 (rabais personnels (location gratuite avec carte enregistrée sans frais, part d\'un partenaire, ventes de FidjiCoach : abonnement direct, Athlète Plus, forfaits Solo et Pro); réglage « Web et application », sortie ajoutée à la main, lieu par défaut « Sans lieu précis »; pas de disponibilités en double, prévision du jour du cours, test Ruffier réparé; météo Environnement et Changement climatique Canada, Météo et Centres dans le menu, club retiré de cet appareil à la déconnexion; pied de page FidjiCoach, prix en dollars canadiens, frais estimés 3,1 % + 0,30 $, remboursement complet = cours annulé, paiements désactivés dans la démo, mention CAD sur les factures)';
 window.FC_BUILD=FC_BUILD;
 const C8={newer:null,told:false,hiddenAt:0,sw:null,busy:false};
@@ -28111,4 +28111,6 @@ Object.assign(EN5,{"Lieu d'entreposage":"Storage location","Ex. : Sac 3, Boîte 
 try{EN5RX.unshift([/^Entreposage : (.+)$/,'Storage: $1'])}catch(e){}
 })();
 </script>
+<style>/* v7k (30 nov. 2026) : bandeau jaune « Mode réel » du compte admin retiré (demande de Colin) */
+.fcreal{display:none!important}</style>
 </body></html>
