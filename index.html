@@ -23476,7 +23476,7 @@ const feeTxt9=F=>`<b>${pct(F.commission_pct)}</b> de commission${F.cap_on?` (au 
 const PLANS9={solo:'Solo',pro:'Pro'};
 const STAT9={aucun:['Aucun forfait',''],incomplet:['Paiement à terminer','warn'],essai:['Essai gratuit','ok'],actif:['Actif','ok'],en_retard:['Paiement refusé','warn'],pause:['En pause hors saison','warn'],annule:['Terminé','']};
 const stTag9=s=>{const t=STAT9[s]||[s,''];return `<span class="fc8tag ${t[1]}">${esc(t[0])}</span>`};
-const ymd9=t=>t?String(t).slice(0,10):'';
+const ymd9=t=>{if(!t)return '';const s=String(t);if(/^\d{4}-\d{2}-\d{2}$/.test(s))return s;try{const d=new Date(s);if(!isNaN(d))return d.toLocaleDateString('en-CA',{timeZone:'America/Toronto'})}catch(e){}return s.slice(0,10)}; /* v7m : date à l'heure du Québec (avant : date UTC, un jour de trop en fin de soirée) */
 const day9=t=>t?dfmt(ymd9(t))+' '+ymd9(t).slice(0,4):'';
 const featsOf=(k,P)=>k==='pro'?['Tout le forfait Solo','Clients illimités','Location d\'équipement','Abonnements mensuels de vos clients','Analyse vidéo','Musculation','Votre nom de domaine']
   :[`Jusqu'à ${P.solo_max??40} clients actifs`,'Réservations, calendrier et paiements en ligne','Fiches clients, messages et documents','Facturation et comptabilité'];
@@ -24023,7 +24023,7 @@ document.head.insertAdjacentHTML('beforeend',`<style>
        recherche, « Tout cocher » (liste filtrée) et « Tout retirer » (avec confirmation). Dans la mise en place et la page Centres.
    D6. Calendrier : « + Compétition » dans la barre du calendrier et dans le jour touché (date déjà remplie), import Coupe Québec. */
 {
-const FC_BUILD='2026-11-30-v7l';                 /* à changer à chaque nouvelle version, avec le fichier version.txt */
+const FC_BUILD='2026-11-30-v7m';                 /* à changer à chaque nouvelle version, avec le fichier version.txt */
 const FC_BUILD_LBL='21 nov. 2026 · Factures : prix après rabais, export comptable mensuel, factures reçues à valider, logo selon l\'émetteur · Paiements réels v2 (rabais personnels (location gratuite avec carte enregistrée sans frais, part d\'un partenaire, ventes de FidjiCoach : abonnement direct, Athlète Plus, forfaits Solo et Pro); réglage « Web et application », sortie ajoutée à la main, lieu par défaut « Sans lieu précis »; pas de disponibilités en double, prévision du jour du cours, test Ruffier réparé; météo Environnement et Changement climatique Canada, Météo et Centres dans le menu, club retiré de cet appareil à la déconnexion; pied de page FidjiCoach, prix en dollars canadiens, frais estimés 3,1 % + 0,30 $, remboursement complet = cours annulé, paiements désactivés dans la démo, mention CAD sur les factures)';
 window.FC_BUILD=FC_BUILD;
 const C8={newer:null,told:false,hiddenAt:0,sw:null,busy:false};
@@ -28109,6 +28109,34 @@ render=(old=>function(){const r=old.apply(this,arguments);try{if(st.fcInvQ)apply
 const s=document.createElement('style');s.textContent='.fcinvq{display:flex;gap:10px 14px;align-items:flex-end;flex-wrap:wrap;margin:0 0 12px}.fcinvq small{padding-bottom:10px}';document.head.appendChild(s);
 Object.assign(EN5,{"Lieu d'entreposage":"Storage location","Ex. : Sac 3, Boîte 12":"E.g.: Bag 3, Box 12","Chercher dans l'inventaire":"Search the inventory","Code, marque, grandeur ou lieu d'entreposage (ex. : Sac 3)":"Code, brand, size or storage location (e.g.: Bag 3)"});
 try{EN5RX.unshift([/^Entreposage : (.+)$/,'Storage: $1'])}catch(e){}
+})();
+</script>
+<script>
+/* ================= v7m (30 nov. 2026) : page admin « Entraîneurs FidjiCoach » — l'onglet Entraîneurs montre les vrais entraîneurs de la plateforme ================= */
+(function(){
+const FR=()=>window.fcReal||{};
+const PL={solo:'Solo',pro:'Pro'};
+const ST={actif:['Actif','ok'],essai:['Essai gratuit','ok'],annule:['Annulé','neutral'],aucun:['Aucun forfait','neutral'],en_retard:['Paiement refusé','bad'],pause:['En pause','neutral']};
+let busy=false;
+function load(){const r=FR();if(busy||!r.sb)return;busy=true;
+  r.sb.rpc('admin_billing').then(({data,error})=>{if(error){r.fcCoErr=1}else{r.abill=data;r.abillErr='';r.abillAt=Date.now()}},()=>{r.fcCoErr=1}).then(()=>{busy=false;try{render()}catch(e){}})}
+coachsAdmin=(old=>function(){let h=old.apply(this,arguments);
+  try{const r=FR();if(!r.on||r.realRole!=='admin')return h;
+    if(!r.abill&&!r.fcCoErr)load();
+    const L=(r.abill&&r.abill.coaches)||null;
+    if(L)h=h.replace(/(data-v="ent">)Entraîneurs \(\d+\)/,'$1Entraîneurs ('+L.length+')');
+    h=h.replace(/(data-v="clubs">)Clubs \((\d+)\)/,'$1Demandes de clubs ($2)');
+    if((st.coTab||'dem')==='ent'){
+      const go='<div class="actions" style="margin-top:12px"><button class="btn btn-plain" data-a="nav" data-s="fctarif">Forfait et frais de chaque entraîneur</button></div>';
+      const list=!L?(r.fcCoErr?'<div class="empty">La liste des entraîneurs n\'a pas pu être lue. Voyez Finances › Tarification des entraîneurs.</div>'+go:'<div class="empty">Chargement…</div>')
+        :(L.length?'<div class="list">'+L.map(c=>{const s=ST[c.status]||[c.status||'',''];const n=Number(c.active_clients||0);
+            return '<article class="card"><div class="row"><h3>'+esc(c.nom||'')+'</h3><span class="pill '+s[1]+'">'+esc(s[0])+'</span></div><p class="small muted">'+esc(c.email||'')+'</p><p class="small">'+(c.plan?'Forfait '+esc(PL[c.plan]||c.plan):'Forfait à choisir')+(c.founder?' · fondateur':'')+' · '+n+' client'+(n>1?'s':'')+' actif'+(n>1?'s':'')+(c.cancel_at_period_end?' · se termine à la fin du mois payé':'')+'</p></article>'}).join('')+'</div>'
+          :'<div class="empty">Aucun entraîneur inscrit pour le moment.</div>')+go;
+      const E='<div class="empty">Aucun entraîneur inscrit pour le moment.</div>';
+      h=h.includes(E)?h.replace(E,list):h+list}
+  }catch(e){console.warn('Entraîneurs FidjiCoach (admin)',e)}
+  return h})(coachsAdmin);
+try{Object.assign(EN5,{"Forfait et frais de chaque entraîneur":"Each coach's plan and fees","Aucun entraîneur inscrit pour le moment.":"No coach registered yet."});EN5RX.unshift([/^Demandes de clubs \((\d+)\)$/,(m,a)=>'Club requests ('+a+')'])}catch(e){}
 })();
 </script>
 <style>/* v7k (30 nov. 2026) : bandeau jaune « Mode réel » du compte admin retiré (demande de Colin) */
