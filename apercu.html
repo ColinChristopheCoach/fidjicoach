@@ -22153,7 +22153,7 @@ loadCoachSide=(old=>async function(){R.invSeen=false;R.invHash=null;R.privInv=nu
     const loc=db.inventory||[];const ph=new Map(loc.map(i=>[i.id,i.photo]));
     const take=()=>{db.inventory=on.map(i=>Object.assign({},i,{photo:i.photo||ph.get(i.id)||null}));db.invAt=onAt;fcPersist()};
     let changed=false;
-    if(on&&on.length&&(!loc.length||onAt>(Number(db.invAt)||0))){take();changed=true}
+    if(on&&((on.length&&(!loc.length||onAt>(Number(db.invAt)||0)))||(!on.length&&loc.length&&onAt>(Number(db.invAt)||0)))){take();changed=true} /* v7k : un inventaire vidé en ligne (plus récent) vide aussi cet appareil */
     else if(!on&&!loc.length&&(R.pubRentItems||[]).length){
       /* aucune copie privée (inventaire saisi avant Corrections 23) et appareil vide : on reconstruit les articles publiés */
       db.inventory=R.pubRentItems.map(i=>Object.assign({units:[],photo:null,actif:true},i));db.invAt=Date.now();fcPersist();changed=true}
