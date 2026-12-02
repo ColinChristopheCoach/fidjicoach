@@ -24023,7 +24023,7 @@ document.head.insertAdjacentHTML('beforeend',`<style>
        recherche, « Tout cocher » (liste filtrée) et « Tout retirer » (avec confirmation). Dans la mise en place et la page Centres.
    D6. Calendrier : « + Compétition » dans la barre du calendrier et dans le jour touché (date déjà remplie), import Coupe Québec. */
 {
-const FC_BUILD='2026-12-01-v7n';                 /* à changer à chaque nouvelle version, avec le fichier version.txt */
+const FC_BUILD='2026-12-01-v7o';                 /* à changer à chaque nouvelle version, avec le fichier version.txt */
 const FC_BUILD_LBL='21 nov. 2026 · Factures : prix après rabais, export comptable mensuel, factures reçues à valider, logo selon l\'émetteur · Paiements réels v2 (rabais personnels (location gratuite avec carte enregistrée sans frais, part d\'un partenaire, ventes de FidjiCoach : abonnement direct, Athlète Plus, forfaits Solo et Pro); réglage « Web et application », sortie ajoutée à la main, lieu par défaut « Sans lieu précis »; pas de disponibilités en double, prévision du jour du cours, test Ruffier réparé; météo Environnement et Changement climatique Canada, Météo et Centres dans le menu, club retiré de cet appareil à la déconnexion; pied de page FidjiCoach, prix en dollars canadiens, frais estimés 3,1 % + 0,30 $, remboursement complet = cours annulé, paiements désactivés dans la démo, mention CAD sur les factures)';
 window.FC_BUILD=FC_BUILD;
 const C8={newer:null,told:false,hiddenAt:0,sw:null,busy:false};
@@ -25001,7 +25001,7 @@ async function loadPlatInv(){if(!R.uid)return;const adm=R.realRole==='admin';if(
   try{let q=R.sb.from('platform_invoices').select('*').order('inv_at',{ascending:false}).limit(500);if(!adm)q=q.eq('coach_id',R.coachId);
     const {data,error}=await q;if(error)throw error;
     const got=(data||[]).map(platMap13);const ids=new Set(got.map(v=>v.id));
-    db.platInv=got.concat((db.platInv||[]).filter(v=>(v.k==='K'||v.k==='N')&&!ids.has(v.id)))}
+    db.platInv=adm?got:got.concat((db.platInv||[]).filter(v=>(v.k==='K'||v.k==='N')&&!ids.has(v.id)))} /* v7o : l'administrateur voit exactement la liste du serveur (une facture supprimée ne reste plus sur l'appareil) */
   catch(e){if(!missing(e))console.warn('Factures FidjiCoach',e.message);db.platInv=(db.platInv||[]).filter(v=>v.k==='K'||v.k==='N')}}
 /* lot 7 (21 nov. 2026) : factures K- des licences de club et leurs notes de crédit (N, numéro NC-…-FC), même table */
 function platMap13(v){return {id:v.id,coachId:v.coach_id,k:v.kind,no:v.inv_no,at:day11(v.inv_at),from:v.period_from,to:v.period_to,total:(v.amount_cents||0)/100,
