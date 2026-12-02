@@ -24023,7 +24023,7 @@ document.head.insertAdjacentHTML('beforeend',`<style>
        recherche, « Tout cocher » (liste filtrée) et « Tout retirer » (avec confirmation). Dans la mise en place et la page Centres.
    D6. Calendrier : « + Compétition » dans la barre du calendrier et dans le jour touché (date déjà remplie), import Coupe Québec. */
 {
-const FC_BUILD='2026-11-30-v7m';                 /* à changer à chaque nouvelle version, avec le fichier version.txt */
+const FC_BUILD='2026-12-01-v7n';                 /* à changer à chaque nouvelle version, avec le fichier version.txt */
 const FC_BUILD_LBL='21 nov. 2026 · Factures : prix après rabais, export comptable mensuel, factures reçues à valider, logo selon l\'émetteur · Paiements réels v2 (rabais personnels (location gratuite avec carte enregistrée sans frais, part d\'un partenaire, ventes de FidjiCoach : abonnement direct, Athlète Plus, forfaits Solo et Pro); réglage « Web et application », sortie ajoutée à la main, lieu par défaut « Sans lieu précis »; pas de disponibilités en double, prévision du jour du cours, test Ruffier réparé; météo Environnement et Changement climatique Canada, Météo et Centres dans le menu, club retiré de cet appareil à la déconnexion; pied de page FidjiCoach, prix en dollars canadiens, frais estimés 3,1 % + 0,30 $, remboursement complet = cours annulé, paiements désactivés dans la démo, mention CAD sur les factures)';
 window.FC_BUILD=FC_BUILD;
 const C8={newer:null,told:false,hiddenAt:0,sw:null,busy:false};
@@ -24067,7 +24067,7 @@ loadCoachSide=(old=>async function(){await old();try{if(R.realRole==='admin'){co
 
 /* ---------- A2. Version visible et nouvelle version ---------- */
 const standalone8=()=>{try{return !!(navigator.standalone===true||matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: minimal-ui)').matches)}catch(e){return false}};
-const verTxt=()=>'Version du '+FC_BUILD_LBL+(standalone8()?' · app installée':' · navigateur');
+const verTxt=()=>'Version '+FC_BUILD; /* v7n : seulement le numéro de version (demande de Colin, 1er déc. 2026) */
 async function c8Remote(){if(navigator.onLine===false||!/^https?:/.test(location.protocol))return null;
   try{const r=await fetch('/version.txt?t='+Date.now(),{cache:'no-store'});if(!r.ok)return null;const t=(await r.text()).trim();return /^\d{4}-\d{2}-\d{2}[-a-z0-9]*$/i.test(t)?t:null}catch(e){return null}}
 function c8Safe(){try{if(st.modal||st.R||st.rec||st.v5open)return false;const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))return false;
@@ -24115,7 +24115,7 @@ function c8Paint(){try{const w=document.querySelector('#app header.top .wrap');i
   b.classList.toggle('new',!!C8.newer);b.title=C8.newer?(en?'New version available: refresh':'Nouvelle version disponible : actualiser'):t;
   const back=w.querySelector('.fcback');if(back){if(back.nextElementSibling!==b)back.after(b)}else if(w.firstElementChild!==b)w.prepend(b);}catch(e){console.warn(e)}}
 /* numéro de version : au bas du menu (près de « Se déconnecter ») et dans Réglages › Application */
-function c8Decor(){try{const v=verTxt()+(C8.sw?' · réserve '+C8.sw.replace(/^fc-/,''):'');
+function c8Decor(){try{const v=verTxt();
   document.querySelectorAll('[data-a="logout"],[data-x="logout"]').forEach(el=>{if(el.classList.contains('hicon')||el.closest('.wrap>nav>.hicon'))return;const box=el.parentElement;if(!box||box.querySelector(':scope > .fc8ver'))return;
     el.insertAdjacentHTML('afterend',`<p class="fc8ver" data-fc8ver>${esc(v)}</p>`)});
   document.querySelectorAll('.fc8ver').forEach(p=>{if(p.textContent!==v)p.textContent=v});
