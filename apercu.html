@@ -24024,7 +24024,7 @@ document.head.insertAdjacentHTML('beforeend',`<style>
        recherche, « Tout cocher » (liste filtrée) et « Tout retirer » (avec confirmation). Dans la mise en place et la page Centres.
    D6. Calendrier : « + Compétition » dans la barre du calendrier et dans le jour touché (date déjà remplie), import Coupe Québec. */
 {
-const FC_BUILD='2026-12-03-v7p';                 /* à changer à chaque nouvelle version, avec le fichier version.txt */
+const FC_BUILD='2026-12-03-v7q';                 /* à changer à chaque nouvelle version, avec le fichier version.txt */
 const FC_BUILD_LBL='21 nov. 2026 · Factures : prix après rabais, export comptable mensuel, factures reçues à valider, logo selon l\'émetteur · Paiements réels v2 (rabais personnels (location gratuite avec carte enregistrée sans frais, part d\'un partenaire, ventes de FidjiCoach : abonnement direct, Athlète Plus, forfaits Solo et Pro); réglage « Web et application », sortie ajoutée à la main, lieu par défaut « Sans lieu précis »; pas de disponibilités en double, prévision du jour du cours, test Ruffier réparé; météo Environnement et Changement climatique Canada, Météo et Centres dans le menu, club retiré de cet appareil à la déconnexion; pied de page FidjiCoach, prix en dollars canadiens, frais estimés 3,1 % + 0,30 $, remboursement complet = cours annulé, paiements désactivés dans la démo, mention CAD sur les factures)';
 window.FC_BUILD=FC_BUILD;
 const C8={newer:null,told:false,hiddenAt:0,sw:null,busy:false};
@@ -28195,11 +28195,18 @@ const RX=/(<span class="eyebrow"[^>]*>S'abonner \(mise à jour automatique\)<\/s
 function fix(html,kind,u){
   if(typeof html!=='string'||!live())return html;
   const L=link(kind,u);let note;
-  if(L.ok)note="Lien privé : ne le partagez pas. Votre calendrier relit ce lien de lui-même (Apple : environ chaque heure; Google et Outlook : parfois quelques heures).";
+  if(L.ok){note="Lien privé : ne le partagez pas. Votre calendrier relit ce lien de lui-même (Apple : environ chaque heure; Google et Outlook : parfois quelques heures).";
+    if(kind==='coach')html=html.replace(RX,three(L))}
   else if(L.other){note="Le lien d'abonnement est privé : la personne le trouve dans son propre compte.";html=html.replace(RX,'')}
   else{note=L.err?"Le lien d'abonnement n'a pas pu être préparé. Fermez cette fenêtre et réessayez dans un instant.":"Préparation de votre lien privé…";
     html=html.replace(RX,'$1<p class="small muted">'+esc(note)+'</p>');note=''}
   return html.split(DEMO_P).join(note?'<p class="small muted">'+esc(note)+'</p>':'')}
+/* v7q : pour l'entraîneur, trois calendriers séparés (disponibilités, cours, location), chacun avec son lien */
+function three(L){const P=[['dispo','Disponibilités','Vos plages libres pour des cours'],['cours','Cours réservés','Cours réservés et cours de groupe publics'],['location',"Location d'équipement",'Une journée entière par location']];
+  return '<span class="eyebrow">'+esc("S'abonner (mise à jour automatique)")+'</span><p class="small muted">'+esc("Trois calendriers séparés. Abonnez-vous à ceux que vous voulez; ensuite, cochez ou décochez chacun dans votre application de calendrier.")+'</p>'
+    +P.map(([k,t,d])=>{const w=L.w.replace(/\.ics$/,'-'+k+'.ics');
+      return '<div class="fccal3"><div><b>'+esc(t)+'</b><br><small class="muted">'+esc(d)+'</small></div><div class="copy"><input id="calC_'+k+'" type="text" readonly value="'+esc(w)+'" aria-label="'+esc(t)+'"><a class="btn btn-sm btn-accent" href="'+esc(w)+'">'+esc("S'abonner")+'</a><button class="btn btn-sm btn-plain" data-a="copy" data-src="calC_'+k+'">'+esc('Copier')+'</button></div></div>'}).join('')}
+try{document.head.insertAdjacentHTML('beforeend','<style>.fccal3{display:grid;gap:4px;padding:8px 0;border-top:1px solid var(--line)}.fccal3 .copy{margin:0}.fccal3 .copy a{white-space:nowrap}</style>')}catch(e){}
 function wrap(k,kind){if(typeof MOD3!=='object'||typeof MOD3[k]!=='function')return;
   MOD3[k]=(old=>function(){const r=old.apply(this,arguments);
     try{if(Array.isArray(r)){let u=null;if(kind==='client'){try{u=userById(st.modal&&st.modal.u)||me()}catch(e){u=null}}r[0]=fix(r[0],kind,u)}}catch(e){console.warn('Calendrier (abonnement)',e)}
@@ -28216,7 +28223,9 @@ try{Object.assign(EN5,{
   "Lien privé : ne le partagez pas. Votre calendrier relit ce lien de lui-même (Apple : environ chaque heure; Google et Outlook : parfois quelques heures).":"Private link: do not share it. Your calendar re-reads this link on its own (Apple: about every hour; Google and Outlook: sometimes a few hours).",
   "Le lien d'abonnement est privé : la personne le trouve dans son propre compte.":"The subscription link is private: the person finds it in their own account.",
   "Le lien d'abonnement n'a pas pu être préparé. Fermez cette fenêtre et réessayez dans un instant.":"The subscription link could not be prepared. Close this window and try again in a moment.",
-  "Préparation de votre lien privé…":"Preparing your private link…"})}catch(e){}
+  "Préparation de votre lien privé…":"Preparing your private link…",
+  "Trois calendriers séparés. Abonnez-vous à ceux que vous voulez; ensuite, cochez ou décochez chacun dans votre application de calendrier.":"Three separate calendars. Subscribe to the ones you want; then check or uncheck each one in your calendar app.",
+  "Disponibilités":"Availability","Vos plages libres pour des cours":"Your open slots for lessons","Cours réservés":"Booked lessons","Cours réservés et cours de groupe publics":"Booked lessons and public group lessons","Une journée entière par location":"One all-day entry per rental","S'abonner":"Subscribe"})}catch(e){}
 })();
 </script>
 <style>/* v7k (30 nov. 2026) : bandeau jaune « Mode réel » du compte admin retiré (demande de Colin) */
