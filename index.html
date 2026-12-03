@@ -4546,7 +4546,7 @@ function icsFor(u){const L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//FidjiCoac
   if(feat('location'))(db.rentals||[]).filter(r=>r.userId===u.id&&!r.cancelled).forEach(r=>{const ds=rentDates(r);ev(r.id,'Location d\'équipement',(r.bookingId&&B(r.bookingId)||{}).lieu||'',rentalDesc(r),ds[0],ds[ds.length-1],true)});
   if(feat('compet'))myEvents(u).forEach(e=>ev(e.id,EVK[e.kind][0]+' : '+e.title,e.lieu,e.goal?'Objectif : '+e.goal:'',e.date,e.end||e.date,true));
   L.push('END:VCALENDAR');return L.join('\r\n')}
-clientCalV=(old=>function(u){const tok=tokOf(u);const sub='webcal://'+(location.host||'votre-site.ca')+'/calendrier/'+tok+'.ics';
+clientCalV=(old=>function(u){const tok=tokOf(u);let sub='webcal://'+(location.host||'votre-site.ca')+'/calendrier/'+tok+'.ics';try{if(window.fcCal)sub=window.fcCal.sub(u,sub)}catch(e){}
   return `<div class="panel calexp" style="margin-bottom:14px;border-top-color:var(--line)"><div class="row" style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center"><div><span class="eyebrow">Mon calendrier personnel</span><h3 style="margin:2px 0 0">Exporter vers Apple, Google ou Outlook</h3></div><button class="btn btn-accent btn-sm" data-a="icsDl">Exporter mon calendrier (.ics)</button></div>
     <div class="calsteps"><div class="calstep"><b>Option 1 · Mise à jour automatique (recommandé)</b><p class="small">Vos nouveaux cours, compétitions et camps s'ajoutent tout seuls. Copiez d'abord votre lien privé :</p><div class="copy"><input id="calSub" type="text" readonly value="${esc(sub)}"><button class="btn btn-sm btn-plain" data-a="copy" data-src="calSub">Copier</button></div>
       <ul class="small"><li><b>iPhone :</b> Réglages › Calendrier › Comptes › Ajouter un compte › Autre › Ajouter un calendrier avec abonnement, collez le lien, puis Suivant et Enregistrer.</li><li><b>Mac :</b> app Calendrier › Fichier › Nouvel abonnement à un calendrier, collez le lien, choisissez « Actualiser : toutes les heures ».</li><li><b>Google Agenda :</b> sur ordinateur, calendar.google.com › à gauche, « + » à côté d'« Autres agendas » › À partir de l'URL, collez le lien (en remplaçant webcal:// par https://), puis Ajouter l'agenda. Il apparaît ensuite sur votre cellulaire.</li><li><b>Outlook :</b> Calendrier › Ajouter un calendrier › S'abonner à partir du Web, collez le lien.</li></ul></div>
@@ -9506,7 +9506,7 @@ icsFor=(old=>function(u){const base=old(u);const P=calP(u);const stamp=new Date(
   v5Events(u).forEach(e=>{L.push('BEGIN:VEVENT','UID:'+e.id+'@fidjicoach','DTSTAMP:'+stamp,'DTSTART:'+icsDT(e.date,e.start),'DTEND:'+icsDT(e.date,e.end),'SUMMARY:'+icsEsc(e.title));if(e.loc)L.push('LOCATION:'+icsEsc(e.loc));if(e.desc)L.push('DESCRIPTION:'+icsEsc(e.desc));
     if(Number(P.alarm)>0)L.push('BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+icsEsc(e.title),'TRIGGER:-PT'+Number(P.alarm)+'M','END:VALARM');L.push('END:VEVENT')});
   return base.replace('END:VCALENDAR',L.join('\r\n')+(L.length?'\r\n':'')+'END:VCALENDAR').replace(/X-WR-CALNAME:[^\r\n]*/,'X-WR-CALNAME:'+icsEsc('Entraînement · '+(ui().coach.name||'FidjiCoach')))})(icsFor);
-const calLinks=u=>{const host=location.host||'fidjicoach.ca';const tok=tokOf(u);const w='webcal://'+host+'/calendrier/'+tok+'.ics',h='https://'+host+'/calendrier/'+tok+'.ics';const nm='Entraînement · '+(ui().coach.name||'FidjiCoach');
+const calLinks=u=>{const host=location.host||'fidjicoach.ca';const tok=tokOf(u);let w='webcal://'+host+'/calendrier/'+tok+'.ics',h='https://'+host+'/calendrier/'+tok+'.ics';try{if(window.fcCal){const F=window.fcCal.link('client',u,w,h);w=F.w;h=F.h}}catch(e){}const nm='Entraînement · '+(ui().coach.name||'FidjiCoach');
   return {w,h,apple:w,google:'https://calendar.google.com/calendar/render?cid='+enc(w),outlook:'https://outlook.live.com/calendar/0/addfromweb?url='+enc(h)+'&name='+enc(nm),o365:'https://outlook.office.com/calendar/0/addfromweb?url='+enc(h)+'&name='+enc(nm)}};
 const gEv=e=>'https://calendar.google.com/calendar/render?action=TEMPLATE&text='+enc(e.title)+'&dates='+icsDT(e.date,e.start)+'/'+icsDT(e.date,e.end)+'&details='+enc(e.desc||'')+'&location='+enc(e.loc||'');
 const oEv=e=>'https://outlook.live.com/calendar/0/deeplink/compose?path=%2Fcalendar%2Faction%2Fcompose&rru=addevent&subject='+enc(e.title)+'&startdt='+e.date+'T'+e.start+':00&enddt='+e.date+'T'+e.end+':00&body='+enc(e.desc||'')+'&location='+enc(e.loc||'');
@@ -11418,7 +11418,7 @@ clientCalV=function(u){const C=st.v5cal||(st.v5cal={month:today().slice(0,7),day
       cells+=`<button class="v5cell ${ds===C.day?'sel':''} ${ds===today()?'tod':''} ${ds<today()?'past':''}" data-a="v5cd" data-d="${ds}" aria-label="${esc(dlong(ds))}, ${it.length} élément${it.length>1?'s':''}"><span class="v5dn">${d}</span><span class="v5chips">${it.slice(0,3).map(x=>`<span class="v5chip ${x.x?'cx':''}" style="--c:${x.c}">${x.t?`<em>${hfmt(x.t)}</em> `:''}${esc(x.l)}</span>`).join('')}${it.length>3?`<span class="v5more">+${it.length-3}</span>`:''}</span><span class="v5dots">${it.slice(0,4).map(x=>`<i style="background:${x.c}"></i>`).join('')}</span></button>`}
     const sel=C.day&&C.day.slice(0,7)===C.month?all.filter(x=>x.d===C.day):[];
     body=`<div class="v5month">${cells}</div>${C.day&&C.day.slice(0,7)===C.month?`<section class="panel v5dayp"><h3>${esc(dlong(C.day))}</h3>${sel.map(evRow).join('')||'<p class="muted small">Rien de prévu ce jour-là.</p>'}</section>`:''}`}
-  const tok=typeof tokOf==='function'?tokOf(u):'';const sub='webcal://'+(location.host||'votre-site.ca')+'/calendrier/'+tok+'.ics';
+  const tok=typeof tokOf==='function'?tokOf(u):'';let sub='webcal://'+(location.host||'votre-site.ca')+'/calendrier/'+tok+'.ics';try{if(window.fcCal)sub=window.fcCal.sub(u,sub)}catch(e){}
   const exp=`<details class="panel v5exp"><summary><span>${NI.share||''} Ajouter à mon calendrier : Apple, Google ou Outlook</span></summary>
     <div class="actions" style="margin:10px 0"><button class="btn btn-accent btn-sm" data-a="calSync">Apple, Google ou Outlook</button><button class="btn btn-plain btn-sm" data-a="icsDl">Télécharger le fichier .ics</button></div>
     <p class="small">Lien privé, mis à jour automatiquement (cours, plan, club, compétitions) :</p><div class="copy"><input id="calSub" type="text" readonly value="${esc(sub)}"><button class="btn btn-sm btn-plain" data-a="copy" data-src="calSub">Copier</button></div>
@@ -11755,7 +11755,8 @@ function coachEvs(){const out=[];const t0=addD2(today(),-7);
   db.bookings.filter(b=>!b.cancelled).forEach(b=>(b.sessions||[]).forEach(s=>{if(s.date>=t0&&s.start)out.push(...bkEvs({...b,sessions:[s]},true))}));
   if(typeof pubSessions==='function')pubSessions().forEach(({ct,s})=>{const P=ct.pub||{};out.push({id:'pub'+s.id,date:s.date,start:s.start,end:addMin(s.start,Number(P.dur)||90),title:ct.title+' (groupe public)',loc:P.lieu||'',desc:'Cours de groupe public'})});
   return out.map(evFix).sort((a,b)=>(a.date+a.start).localeCompare(b.date+b.start))}
-MOD3.calCoach=function(){const evs=coachEvs().filter(e=>e.date>=today());const host=location.host||'fidjicoach.ca';const tok=(db.settings.calTok||(db.settings.calTok=uid()+uid()));const w='webcal://'+host+'/horaire/'+tok+'.ics',h='https://'+host+'/horaire/'+tok+'.ics';const nm='Cours · '+coachNm();
+window.fcCalSrc={coachExtra(){const o=[];try{if(typeof pubSessions==='function')pubSessions().forEach(({ct,s})=>{const P=ct.pub||{};o.push({id:'pub'+s.id,date:s.date,start:s.start,end:addMin(s.start,Number(P.dur)||90),title:ct.title+' (groupe public)',loc:P.lieu||'',desc:'Cours de groupe public'})})}catch(e){}return o.length?icsOf(o,''):''},coachName(){return 'Cours · '+coachNm()}};
+MOD3.calCoach=function(){const evs=coachEvs().filter(e=>e.date>=today());const host=location.host||'fidjicoach.ca';const tok=(db.settings.calTok||(db.settings.calTok=uid()+uid()));let w='webcal://'+host+'/horaire/'+tok+'.ics',h='https://'+host+'/horaire/'+tok+'.ics';try{if(window.fcCal){const F=window.fcCal.link('coach',null,w,h);w=F.w;h=F.h}}catch(e){}const nm='Cours · '+coachNm();
   return [`<span class="eyebrow">Calendrier</span><h3>Mon horaire de cours dans mon calendrier</h3><p class="muted small">Vos cours réservés et vos cours de groupe publics apparaissent dans votre calendrier habituel. Avec l'abonnement, chaque nouvelle réservation s'ajoute toute seule.</p>
   <span class="eyebrow">S'abonner (mise à jour automatique)</span>
   <div class="p2opts"><a class="p2opt" href="${esc(w)}"><span class="ci" style="background:#111"></span><span>Apple Calendrier<small>iPhone, iPad et Mac</small></span></a><a class="p2opt" href="${esc('https://calendar.google.com/calendar/render?cid='+encodeURIComponent(w))}" target="_blank" rel="noopener"><span class="ci" style="background:#1a73e8">G</span><span>Google Agenda<small>Android et le Web</small></span></a>
@@ -24023,7 +24024,7 @@ document.head.insertAdjacentHTML('beforeend',`<style>
        recherche, « Tout cocher » (liste filtrée) et « Tout retirer » (avec confirmation). Dans la mise en place et la page Centres.
    D6. Calendrier : « + Compétition » dans la barre du calendrier et dans le jour touché (date déjà remplie), import Coupe Québec. */
 {
-const FC_BUILD='2026-12-01-v7o';                 /* à changer à chaque nouvelle version, avec le fichier version.txt */
+const FC_BUILD='2026-12-03-v7p';                 /* à changer à chaque nouvelle version, avec le fichier version.txt */
 const FC_BUILD_LBL='21 nov. 2026 · Factures : prix après rabais, export comptable mensuel, factures reçues à valider, logo selon l\'émetteur · Paiements réels v2 (rabais personnels (location gratuite avec carte enregistrée sans frais, part d\'un partenaire, ventes de FidjiCoach : abonnement direct, Athlète Plus, forfaits Solo et Pro); réglage « Web et application », sortie ajoutée à la main, lieu par défaut « Sans lieu précis »; pas de disponibilités en double, prévision du jour du cours, test Ruffier réparé; météo Environnement et Changement climatique Canada, Météo et Centres dans le menu, club retiré de cet appareil à la déconnexion; pied de page FidjiCoach, prix en dollars canadiens, frais estimés 3,1 % + 0,30 $, remboursement complet = cours annulé, paiements désactivés dans la démo, mention CAD sur les factures)';
 window.FC_BUILD=FC_BUILD;
 const C8={newer:null,told:false,hiddenAt:0,sw:null,busy:false};
@@ -28137,6 +28138,85 @@ coachsAdmin=(old=>function(){let h=old.apply(this,arguments);
   }catch(e){console.warn('Entraîneurs FidjiCoach (admin)',e)}
   return h})(coachsAdmin);
 try{Object.assign(EN5,{"Forfait et frais de chaque entraîneur":"Each coach's plan and fees","Aucun entraîneur inscrit pour le moment.":"No coach registered yet."});EN5RX.unshift([/^Demandes de clubs \((\d+)\)$/,(m,a)=>'Club requests ('+a+')'])}catch(e){}
+})();
+</script>
+<script>
+/* ================= v7p (3 déc. 2026) : liens d'abonnement au calendrier (Apple, Google, Outlook) =================
+   Avant : le site affichait un lien « webcal://fidjicoach.ca/horaire/….ics » qui ne menait à rien (Apple : « Validation failed »).
+   Maintenant, en mode réel : le lien privé est créé par le serveur (fonction SQL fc_cal_feed) et servi par l'Edge Function
+   « calendrier ». Les cours réservés sont lus dans la base à chaque demande; le site envoie le reste (plan, club,
+   compétitions, cours de groupe publics) et le renvoie quand il change. Dans la démo locale, rien ne change. */
+(function(){
+const FR=()=>window.fcReal||{};
+const S={coach:{},client:{}};
+const live=()=>{const r=FR();return !!(r.on&&r.sb&&r.uid)};
+const base=()=>{let u='';try{u=String(FR().sb.supabaseUrl||'')}catch(e){}return (u||'https://cwqbhtsbewcqhxjbviog.supabase.co').replace(/^https?:\/\//,'').replace(/\/+$/,'')+'/functions/v1/calendrier/'};
+const blocks=t=>String(t||'').match(/BEGIN:VEVENT[\s\S]*?END:VEVENT/g)||[];
+const state=k=>{const r=FR();if(S[k].uid!==r.uid)S[k]={uid:r.uid};return S[k]};
+function payload(kind){
+  const labels={};try{(db.ctypes||[]).forEach(c=>{if(c&&c.id&&c.title)labels[c.id]=String(c.title).slice(0,80)})}catch(e){}
+  if(kind==='coach'){const src=window.fcCalSrc||{};let extra='',name='Cours';
+    try{extra=blocks(src.coachExtra?src.coachExtra():'').join('\r\n')}catch(e){}
+    try{name=src.coachName?src.coachName():name}catch(e){}
+    return {name,extra,labels,alarm:60}}
+  const u=me();let extra='',name='Entraînement · FidjiCoach',alarm=30;
+  try{const real=new Set();(db.bookings||[]).forEach(b=>{if(b.real)(b.sessions||[]).forEach(s=>real.add('UID:'+s.id+'@fidjicoach'))});
+    extra=blocks(icsFor(u)).filter(b=>{const m=b.match(/^UID:.+$/m);return !(m&&real.has(m[0].trim()))}).join('\r\n')}catch(e){}
+  try{name='Entraînement · '+((ui().coach&&ui().coach.name)||'FidjiCoach')}catch(e){}
+  try{if(u.calP&&u.calP.alarm!=null)alarm=Number(u.calP.alarm)||0}catch(e){}
+  return {name,extra,labels,alarm}}
+function sync(kind,create){
+  if(!live())return;const r=FR();const x=state(kind);if(x.busy)return;
+  if(!create&&x.none)return;
+  if(x.err&&Date.now()-(x.errAt||0)<30000)return;
+  let p;try{p=payload(kind)}catch(e){p={name:null,extra:'',labels:{},alarm:60}}
+  const sig=JSON.stringify(p);if(x.tok&&sig===x.sig)return;
+  x.busy=true;
+  r.sb.rpc('fc_cal_feed',{p_kind:kind,p_name:p.name||null,p_extra:p.extra||'',p_labels:p.labels||{},p_alarm:p.alarm,p_create:!!create})
+    .then(({data,error})=>{if(error){x.err=error.message||'erreur';x.errAt=Date.now()}else{x.err='';x.tok=data||null;x.none=!data;x.sig=sig}},
+          e=>{x.err=String(e&&e.message||e);x.errAt=Date.now()})
+    .then(()=>{x.busy=false;if(create){try{render()}catch(e){}}})}
+function link(kind,u,w0,h0){
+  if(!live())return {demo:true,w:w0||'',h:h0||''};
+  try{if(u&&me()&&u.id!==me().id)return {other:true,w:'',h:''}}catch(e){}
+  const x=state(kind);
+  if(x.tok){sync(kind,true);const b=base()+x.tok+'.ics';return {ok:true,w:'webcal://'+b,h:'https://'+b}}
+  sync(kind,true);
+  return {wait:true,err:x.err||'',w:'',h:''}}
+function sub(u,w0){const L=link('client',u,w0,'');
+  if(L.demo||L.ok)return L.w;
+  if(L.other)return 'Lien privé : visible dans le compte de la personne';
+  return L.err?'Lien indisponible pour le moment':'Préparation du lien…'}
+window.fcCal={link,sub,sync,state:()=>S};
+
+/* fenêtres « Mon horaire de cours dans mon calendrier » et « Ajouter mon entraînement à mon calendrier » */
+const DEMO_P="<p class=\"small muted\">Démo : les liens d'abonnement seront actifs au lancement de la plateforme. Le fichier .ics fonctionne déjà.</p>";
+const RX=/(<span class="eyebrow"[^>]*>S'abonner \(mise à jour automatique\)<\/span>)[\s\S]*?(?=<span class="eyebrow" style="margin-top:4px">Ou ajouter une copie)/;
+function fix(html,kind,u){
+  if(typeof html!=='string'||!live())return html;
+  const L=link(kind,u);let note;
+  if(L.ok)note="Lien privé : ne le partagez pas. Votre calendrier relit ce lien de lui-même (Apple : environ chaque heure; Google et Outlook : parfois quelques heures).";
+  else if(L.other){note="Le lien d'abonnement est privé : la personne le trouve dans son propre compte.";html=html.replace(RX,'')}
+  else{note=L.err?"Le lien d'abonnement n'a pas pu être préparé. Fermez cette fenêtre et réessayez dans un instant.":"Préparation de votre lien privé…";
+    html=html.replace(RX,'$1<p class="small muted">'+esc(note)+'</p>');note=''}
+  return html.split(DEMO_P).join(note?'<p class="small muted">'+esc(note)+'</p>':'')}
+function wrap(k,kind){if(typeof MOD3!=='object'||typeof MOD3[k]!=='function')return;
+  MOD3[k]=(old=>function(){const r=old.apply(this,arguments);
+    try{if(Array.isArray(r)){let u=null;if(kind==='client'){try{u=userById(st.modal&&st.modal.u)||me()}catch(e){u=null}}r[0]=fix(r[0],kind,u)}}catch(e){console.warn('Calendrier (abonnement)',e)}
+    return r})(MOD3[k])}
+wrap('calCoach','coach');wrap('calSync','client');
+
+/* mise à jour en arrière-plan : au plus une fois par minute, seulement si un lien existe déjà et si le contenu a changé */
+let last=0;
+render=(old=>function(){const r=old.apply(this,arguments);
+  try{if(live()&&Date.now()-last>60000){last=Date.now();
+    setTimeout(()=>{try{const R=FR();if(R.role==='admin')sync('coach',false);sync('client',false)}catch(e){}},1500)}}catch(e){}
+  return r})(render);
+try{Object.assign(EN5,{
+  "Lien privé : ne le partagez pas. Votre calendrier relit ce lien de lui-même (Apple : environ chaque heure; Google et Outlook : parfois quelques heures).":"Private link: do not share it. Your calendar re-reads this link on its own (Apple: about every hour; Google and Outlook: sometimes a few hours).",
+  "Le lien d'abonnement est privé : la personne le trouve dans son propre compte.":"The subscription link is private: the person finds it in their own account.",
+  "Le lien d'abonnement n'a pas pu être préparé. Fermez cette fenêtre et réessayez dans un instant.":"The subscription link could not be prepared. Close this window and try again in a moment.",
+  "Préparation de votre lien privé…":"Preparing your private link…"})}catch(e){}
 })();
 </script>
 <style>/* v7k (30 nov. 2026) : bandeau jaune « Mode réel » du compte admin retiré (demande de Colin) */
