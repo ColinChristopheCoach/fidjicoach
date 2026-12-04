@@ -24024,7 +24024,7 @@ document.head.insertAdjacentHTML('beforeend',`<style>
        recherche, « Tout cocher » (liste filtrée) et « Tout retirer » (avec confirmation). Dans la mise en place et la page Centres.
    D6. Calendrier : « + Compétition » dans la barre du calendrier et dans le jour touché (date déjà remplie), import Coupe Québec. */
 {
-const FC_BUILD='2026-12-03-v7q';                 /* à changer à chaque nouvelle version, avec le fichier version.txt */
+const FC_BUILD='2026-12-03-v7r';                 /* à changer à chaque nouvelle version, avec le fichier version.txt */
 const FC_BUILD_LBL='21 nov. 2026 · Factures : prix après rabais, export comptable mensuel, factures reçues à valider, logo selon l\'émetteur · Paiements réels v2 (rabais personnels (location gratuite avec carte enregistrée sans frais, part d\'un partenaire, ventes de FidjiCoach : abonnement direct, Athlète Plus, forfaits Solo et Pro); réglage « Web et application », sortie ajoutée à la main, lieu par défaut « Sans lieu précis »; pas de disponibilités en double, prévision du jour du cours, test Ruffier réparé; météo Environnement et Changement climatique Canada, Météo et Centres dans le menu, club retiré de cet appareil à la déconnexion; pied de page FidjiCoach, prix en dollars canadiens, frais estimés 3,1 % + 0,30 $, remboursement complet = cours annulé, paiements désactivés dans la démo, mention CAD sur les factures)';
 window.FC_BUILD=FC_BUILD;
 const C8={newer:null,told:false,hiddenAt:0,sw:null,busy:false};
@@ -28158,7 +28158,10 @@ function payload(kind){
   if(kind==='coach'){const src=window.fcCalSrc||{};let extra='',name='Cours';
     try{extra=blocks(src.coachExtra?src.coachExtra():'').join('\r\n')}catch(e){}
     try{name=src.coachName?src.coachName():name}catch(e){}
-    return {name,extra,labels,alarm:60}}
+    const notes={};try{(db.rentals||[]).forEach(r=>{if(!r||!r.real||!r.sid||r.cancelled)return;const o={};
+      (r.lines||[]).forEach(l=>{try{const un=typeof lineUnitObj==='function'?lineUnitObj(l):null;if(un&&un.code&&l.id)o[l.id]=String(un.code).slice(0,40)}catch(e){}});
+      if(Object.keys(o).length)notes[r.sid]=o})}catch(e){}
+    return {name,extra,labels,alarm:60,notes}}
   const u=me();let extra='',name='Entraînement · FidjiCoach',alarm=30;
   try{const real=new Set();(db.bookings||[]).forEach(b=>{if(b.real)(b.sessions||[]).forEach(s=>real.add('UID:'+s.id+'@fidjicoach'))});
     extra=blocks(icsFor(u)).filter(b=>{const m=b.match(/^UID:.+$/m);return !(m&&real.has(m[0].trim()))}).join('\r\n')}catch(e){}
@@ -28172,7 +28175,8 @@ function sync(kind,create){
   let p;try{p=payload(kind)}catch(e){p={name:null,extra:'',labels:{},alarm:60}}
   const sig=JSON.stringify(p);if(x.tok&&sig===x.sig)return;
   x.busy=true;
-  r.sb.rpc('fc_cal_feed',{p_kind:kind,p_name:p.name||null,p_extra:p.extra||'',p_labels:p.labels||{},p_alarm:p.alarm,p_create:!!create})
+  const args={p_kind:kind,p_name:p.name||null,p_extra:p.extra||'',p_labels:p.labels||{},p_alarm:p.alarm,p_create:!!create};if(p.notes)args.p_notes=p.notes;
+  r.sb.rpc('fc_cal_feed',args)
     .then(({data,error})=>{if(error){x.err=error.message||'erreur';x.errAt=Date.now()}else{x.err='';x.tok=data||null;x.none=!data;x.sig=sig}},
           e=>{x.err=String(e&&e.message||e);x.errAt=Date.now()})
     .then(()=>{x.busy=false;if(create){try{render()}catch(e){}}})}
@@ -28202,7 +28206,7 @@ function fix(html,kind,u){
     html=html.replace(RX,'$1<p class="small muted">'+esc(note)+'</p>');note=''}
   return html.split(DEMO_P).join(note?'<p class="small muted">'+esc(note)+'</p>':'')}
 /* v7q : pour l'entraîneur, trois calendriers séparés (disponibilités, cours, location), chacun avec son lien */
-function three(L){const P=[['dispo','Disponibilités','Vos plages libres pour des cours'],['cours','Cours réservés','Cours réservés et cours de groupe publics'],['location',"Location d'équipement",'Une journée entière par location']];
+function three(L){const P=[['dispo','Disponibilités','Disponibilité - Cours Ski de Fond'],['cours','Cours réservés','Rappels la veille et 2 h avant · cellulaire du client'],['location',"Location d'équipement",'Rappels la veille et 2 h avant · codes d\'inventaire et cellulaire']];
   return '<span class="eyebrow">'+esc("S'abonner (mise à jour automatique)")+'</span><p class="small muted">'+esc("Trois calendriers séparés. Abonnez-vous à ceux que vous voulez; ensuite, cochez ou décochez chacun dans votre application de calendrier.")+'</p>'
     +P.map(([k,t,d])=>{const w=L.w.replace(/\.ics$/,'-'+k+'.ics');
       return '<div class="fccal3"><div><b>'+esc(t)+'</b><br><small class="muted">'+esc(d)+'</small></div><div class="copy"><input id="calC_'+k+'" type="text" readonly value="'+esc(w)+'" aria-label="'+esc(t)+'"><a class="btn btn-sm btn-accent" href="'+esc(w)+'">'+esc("S'abonner")+'</a><button class="btn btn-sm btn-plain" data-a="copy" data-src="calC_'+k+'">'+esc('Copier')+'</button></div></div>'}).join('')}
@@ -28225,7 +28229,7 @@ try{Object.assign(EN5,{
   "Le lien d'abonnement n'a pas pu être préparé. Fermez cette fenêtre et réessayez dans un instant.":"The subscription link could not be prepared. Close this window and try again in a moment.",
   "Préparation de votre lien privé…":"Preparing your private link…",
   "Trois calendriers séparés. Abonnez-vous à ceux que vous voulez; ensuite, cochez ou décochez chacun dans votre application de calendrier.":"Three separate calendars. Subscribe to the ones you want; then check or uncheck each one in your calendar app.",
-  "Disponibilités":"Availability","Vos plages libres pour des cours":"Your open slots for lessons","Cours réservés":"Booked lessons","Cours réservés et cours de groupe publics":"Booked lessons and public group lessons","Une journée entière par location":"One all-day entry per rental","S'abonner":"Subscribe"})}catch(e){}
+  "Disponibilités":"Availability","Cours réservés":"Booked lessons","Rappels la veille et 2 h avant · cellulaire du client":"Reminders the day before and 2 h before · client's cell","Rappels la veille et 2 h avant · codes d'inventaire et cellulaire":"Reminders the day before and 2 h before · inventory codes and cell","S'abonner":"Subscribe"})}catch(e){}
 })();
 </script>
 <style>/* v7k (30 nov. 2026) : bandeau jaune « Mode réel » du compte admin retiré (demande de Colin) */
