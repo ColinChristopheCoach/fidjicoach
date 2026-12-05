@@ -22567,6 +22567,14 @@ function fcIdent(){const c=R.coachRow;if(!c||!db.settings)return;const U=ui();
 pubData=(old=>function(){const d=old();try{const U=ui();d.coachInfo={name:U.coach.name,tel:U.coach.tel,email:U.coach.email,region:U.coach.region,home:U.home.name}}catch(e){}return d})(pubData);
 applyPub=(old=>function(d){old(d);if(d&&d.coachInfo&&R.role!=='admin')R.coachInfo=d.coachInfo})(applyPub);
 loadCoachSide=(old=>async function(){await old();try{const {data}=await R.sb.from('coach_public').select('data').eq('coach_id',R.coachId).maybeSingle();if(data&&data.data&&!data.data.coachInfo){R.snap.pub=null;setTimeout(queueSync,80)}}catch(e){}})(loadCoachSide);
+/* v7t (4 déc. 2026) : les menus et modules que l'entraîneur cache (ou renomme) dans Plateforme › Personnalisation
+   étaient gardés seulement dans ses réglages privés : ses clients voyaient donc tous les menus. On les publie maintenant
+   avec ses tarifs (coach_public.menus) et le côté client les applique (chaque entraîneur a les siens). */
+const menusPub=()=>{const L=ui().labels||{},m={};Object.keys(L).forEach(k=>{const l=L[k];if(!l||typeof l!=='object')return;const o={};
+  if(l.show===false)o.show=false;if(l.fr)o.fr=String(l.fr);if(l.en)o.en=String(l.en);if(Object.keys(o).length)m[k]=o});return m};
+pubData=(old=>function(){const d=old();try{if(R.role==='admin')d.menus=menusPub()}catch(e){console.warn(e)}return d})(pubData);
+applyPub=(old=>function(d){old(d);try{if(d&&R.role!=='admin'){ui().labels=(d.menus&&typeof d.menus==='object')?JSON.parse(JSON.stringify(d.menus)):{}}}catch(e){console.warn(e)}})(applyPub);
+loadCoachSide=(old=>async function(){await old();try{const {data}=await R.sb.from('coach_public').select('data').eq('coach_id',R.coachId).maybeSingle();if(data&&data.data&&!data.data.menus){R.snap.pub=null;setTimeout(queueSync,90)}}catch(e){}})(loadCoachSide);
 loadMe=(old=>async function(){const r=await old();try{fcIdent()}catch(e){console.warn(e)}return r})(loadMe);
 resetLocal=(old=>function(){old();R.myCoaches=[];R.coachInfo=null})(resetLocal);
 coachify=(old=>function(h){let o=old(h);if(!fcOther())return o;const c=ui().coach,d=UI0.coach;if(!c.tel)o=o.split(d.tel).join('');return o})(coachify);
