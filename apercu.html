@@ -24032,7 +24032,7 @@ document.head.insertAdjacentHTML('beforeend',`<style>
        recherche, « Tout cocher » (liste filtrée) et « Tout retirer » (avec confirmation). Dans la mise en place et la page Centres.
    D6. Calendrier : « + Compétition » dans la barre du calendrier et dans le jour touché (date déjà remplie), import Coupe Québec. */
 {
-const FC_BUILD='2026-12-04-v7u';                 /* à changer à chaque nouvelle version, avec le fichier version.txt */
+const FC_BUILD='2026-12-04-v7v';                 /* à changer à chaque nouvelle version, avec le fichier version.txt */
 const FC_BUILD_LBL='21 nov. 2026 · Factures : prix après rabais, export comptable mensuel, factures reçues à valider, logo selon l\'émetteur · Paiements réels v2 (rabais personnels (location gratuite avec carte enregistrée sans frais, part d\'un partenaire, ventes de FidjiCoach : abonnement direct, Athlète Plus, forfaits Solo et Pro); réglage « Web et application », sortie ajoutée à la main, lieu par défaut « Sans lieu précis »; pas de disponibilités en double, prévision du jour du cours, test Ruffier réparé; météo Environnement et Changement climatique Canada, Météo et Centres dans le menu, club retiré de cet appareil à la déconnexion; pied de page FidjiCoach, prix en dollars canadiens, frais estimés 3,1 % + 0,30 $, remboursement complet = cours annulé, paiements désactivés dans la démo, mention CAD sur les factures)';
 window.FC_BUILD=FC_BUILD;
 const C8={newer:null,told:false,hiddenAt:0,sw:null,busy:false};
@@ -28249,4 +28249,60 @@ try{Object.assign(EN5,{
 .codes9 > .list{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:16px;align-items:start}
 @media (max-width:900px){.codes9 > .list{grid-template-columns:minmax(0,1fr)}}
 </style>
+
+<script>
+/* v7v (4 déc. 2026) : le guide d'utilisation du client (écran et PDF) montre seulement les menus et options
+   offerts par son entraîneur : modules cachés dans Personnalisation, modules désactivés, fonctions réservées
+   à l'application native quand le direct est fermé sur le web. Ajout des sections Location d'équipement et Mes factures. */
+(function(){try{
+  if(!window.GUIDE||!GUIDE.client)return;
+  const FR=GUIDE.client.slice();const ENA=(window.GUIDE_EN&&GUIDE_EN.client)?GUIDE_EN.client.slice():null;
+  const par=!!ENA&&ENA.length===FR.length;
+  const live=()=>{try{return !window.fcLive||fcLive.on()}catch(e){return true}};
+  const P=k=>{try{return !!(PSUB[k]&&pOk(k)&&!(window.fcReal&&fcReal.on&&window.fcClientTabs&&!fcClientTabs.includes(k)))}catch(e){return true}};
+  const S=k=>{try{return shown(k)}catch(e){return true}};
+  const Fe=k=>{try{return feat(k)}catch(e){return true}};
+  function V(){const v={forfaits:S('tab.forfaits'),panier:S('tab.panier'),rent:Fe('location'),cal:Fe('cal'),msg:S('tab.msg'),
+      train:(()=>{try{return !!mod('entrain')}catch(e){return true}})()&&live(),find:live(),
+      infos:['nav.apropos','nav.centres','nav.meteo'].some(S)};
+    ['notifs','forme','charge','plans','compet','progres','video','appareils','muscu','stretch','exos','tech','nutri','res','music','club'].forEach(k=>v[k]=P(k));
+    v.appareils=v.appareils&&live();v.music=v.music&&live();
+    v.gTrain=v.train||['forme','charge','plans','compet','progres','video','appareils'].some(k=>v[k]);
+    v.gProg=['muscu','stretch','exos','tech','nutri','res','music'].some(k=>v[k]);
+    return v}
+  /* section (titre français) -> condition */
+  const RULE={'Forfaits mensuels, options et panier':v=>v.forfaits||v.panier,'Mon calendrier et mes avis':v=>v.cal||v.notifs,'Messages':v=>v.msg,
+    'Trouver mon entraîneur':v=>v.find,'Mon club':v=>v.club,'Mes appareils':v=>v.appareils,'Test Ruffier':v=>v.forme,'Mon plan et ma charge':v=>v.charge,
+    'Plan créé par l’assistant':v=>v.charge||v.plans,'Enregistrer une sortie':v=>v.train,'Zones cardio et test de seuils':v=>v.progres,'Mes courses amicales':v=>v.compet,
+    'Technique':v=>v.tech,'Nutrition':v=>v.nutri,'Étirements et musculation':v=>v.stretch||v.muscu,'Ressources':v=>v.res,"Musique pendant l'entraînement":v=>v.music};
+  /* étapes à retirer (repérées dans le texte français; même position en anglais) */
+  const DROP=[['Naviguer dans l\'app',/^Membre d'un club/,v=>!v.club],['Premiers pas',/Mes cours privés, Mon club ou Les deux/,v=>!v.club],
+    ['Réserver un cours',/location d'équipement/i,v=>!v.rent],['Messages',/test Ruffier/,v=>!v.forme],['Mes courses amicales',/Enregistrer un entraînement/,v=>!v.train],
+    ['Ressources',/liste de musique/i,v=>!v.music]];
+  const GRP=[['Cours et forfaits','Courses and plans',()=>true],['Calendrier et messages','Calendar and messages',()=>true],['Mon entraînement','My training',v=>v.gTrain],
+    ['Programmes et conseils','Programs and advice',v=>v.gProg],['Mon club','My club',v=>v.club],['Mon compte','My account',()=>true],['Infos','Info',v=>v.infos]];
+  const list=(a,en)=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+(en?' and ':' et ')+a[a.length-1];
+  const EXTRA={
+    rent:[{t:'Location d\'équipement',i:'skis',d:'Skis, bottes et bâtons de classique ou de patin, avec ou sans cours, selon la disponibilité.',s:['Cours et forfaits › Location d\'équipement, ou pendant la réservation d\'un cours.','Choisissez la technique, les articles et la période : journée, semaine, mois ou saison.','Vérifiez votre taille, votre poids et votre pointure dans Ma fiche : les grandeurs suggérées en dépendent. Votre entraîneur les valide et peut changer un article sur place.','Signez le contrat de location à l\'écran, puis payez en ligne. Le contrat indique les frais de retard, de bris ou de perte.','L\'équipement loué pour un cours est apporté sur place par votre entraîneur. Vos locations s\'affichent aussi dans Mes réservations.']},
+          {t:'Equipment rental',i:'skis',d:'Classic or skate skis, boots and poles, with or without a lesson, depending on availability.',s:['Courses and plans › Equipment rental, or while booking a lesson.','Choose the technique, the items and the period: day, week, month or season.','Check your height, weight and shoe size in My profile: the suggested sizes depend on them. Your coach checks them and can swap an item on site.','Sign the rental agreement on screen, then pay online. The agreement lists the fees for late return, damage or loss.','Equipment rented for a lesson is brought to the lesson by your coach. Your rentals also show in My bookings.']}],
+    fact:[{t:'Mes factures',i:'money',d:'Les factures et les reçus de vos cours et de vos locations, au même endroit.',s:['Cours et forfaits › Mes factures : vos factures sont classées par date.','Ouvrez une facture pour la voir, l\'enregistrer en PDF ou l\'imprimer.','Un reçu vous est aussi envoyé par courriel après chaque paiement. Un remboursement donne une note de crédit.']},
+          {t:'My invoices',i:'money',d:'Invoices and receipts for your lessons and rentals, in one place.',s:['Courses and plans › My invoices: your invoices are sorted by date.','Open an invoice to view it, save it as a PDF or print it.','A receipt is also emailed to you after each payment. A refund gives a credit note.']}]};
+  function build(en){const v=V();const out=[];
+    FR.forEach((x,i)=>{const src=en?(par?ENA[i]:null):x;if(!src)return;const r=RULE[x.t];if(r&&!r(v))return;
+      const o=JSON.parse(JSON.stringify(src));const same=!en||(par&&ENA[i].s.length===x.s.length);
+      if(same){const drop=new Set();DROP.forEach(([t,re,c])=>{if(x.t.indexOf(t)===0&&c(v))x.s.forEach((s,j)=>{if(re.test(s))drop.add(j)})});o.s=o.s.filter((s,j)=>!drop.has(j))}
+      if(x.t==='Naviguer dans l\'app'){const g=GRP.filter(z=>z[2](v)).map(z=>en?z[1]:z[0]);
+        o.s=o.s.map(s=>/^(Les pages sont regroupées|Pages are grouped)/.test(s)?(en?'Pages are grouped: ':'Les pages sont regroupées : ')+list(g,en)+'.':s);
+        if(!v.panier)o.s=o.s.map(s=>s.replace(/ \(messages, avis, panier\)\. L'icône du panier.*$/,' (messages, avis).').replace(/ \(messages, notifications, cart\)\. The cart icon.*$/,' (messages, notifications).'));
+        o.tip=v.infos?(en?'About, Ski centres and Weather are in the Info group of the menu.':'À propos, Centres et Météo sont dans le groupe Infos du menu.'):''}
+      if(x.t==='Messages'&&!(v.forfaits||v.panier))o.tip='';
+      out.push(o);
+      if(x.t==='Réserver un cours'&&v.rent)out.push(JSON.parse(JSON.stringify(EXTRA.rent[en?1:0])));
+      if(x.t==='Mes réservations')out.push(JSON.parse(JSON.stringify(EXTRA.fact[en?1:0])))});
+    return out}
+  Object.defineProperty(GUIDE,'client',{configurable:true,enumerable:true,get(){try{return build(false)}catch(e){console.warn('Guide',e);return FR}},set(a){if(Array.isArray(a)){FR.length=0;FR.push(...a)}}});
+  if(ENA)Object.defineProperty(GUIDE_EN,'client',{configurable:true,enumerable:true,get(){try{return build(true)}catch(e){console.warn('Guide',e);return ENA}},set(a){}});
+  window.fcGuideVis=V;
+}catch(e){console.warn('v7v guide',e)}})();
+</script>
 </body></html>
