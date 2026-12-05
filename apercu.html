@@ -22680,9 +22680,9 @@ MOD3.xlStv=function(u,m){const s=window.ST5.stById(m.id);if(!s)return ['',false]
    <div class="actions" style="margin-top:14px"><button class="btn btn-plain" data-a="close">Fermer</button></div>`,false]};
 ASEC.exos={l:'Liste des exercices',i:'dumb',f:()=>exosV()};REL.exos=['muscu'];
 AGROUPS=(old=>function(){return old().map(([g,ks])=>g==='Clients'&&!ks.includes('exos')?[g,[...ks,'exos']]:[g,ks])})(AGROUPS);
-MENU.push(['p.exos','Liste des exercices','Exercise list','Sous-menu Mon profil',true]);
+MENU.push(['p.exos','Liste des exercices','Exercise list','Sous-menu Mon profil',false]);
 PSUB.exos=['p.exos','dumb','Tous les exercices, par groupe musculaire'];
-pOk=(old=>function(p){return p==='exos'?true:old(p)})(pOk);
+pOk=(old=>function(p){return p==='exos'?shown('p.exos'):old(p)})(pOk);
 /* client : la liste s'ouvre avec un forfait qui inclut la musculation ou les étirements; sinon, aperçu verrouillé */
 const exosOk=u=>!u||u.role==='admin'||(window.fcHasInc&&(fcHasInc(u.id,'muscu')||fcHasInc(u.id,'stretch')));
 function exosLocked(u){const P=(db.subPlans||[]).filter(p=>p.actif&&window.fcIncOf&&(fcIncOf(p).includes('muscu')||fcIncOf(p).includes('stretch')));
@@ -24032,7 +24032,7 @@ document.head.insertAdjacentHTML('beforeend',`<style>
        recherche, « Tout cocher » (liste filtrée) et « Tout retirer » (avec confirmation). Dans la mise en place et la page Centres.
    D6. Calendrier : « + Compétition » dans la barre du calendrier et dans le jour touché (date déjà remplie), import Coupe Québec. */
 {
-const FC_BUILD='2026-12-04-v7s';                 /* à changer à chaque nouvelle version, avec le fichier version.txt */
+const FC_BUILD='2026-12-04-v7t';                 /* à changer à chaque nouvelle version, avec le fichier version.txt */
 const FC_BUILD_LBL='21 nov. 2026 · Factures : prix après rabais, export comptable mensuel, factures reçues à valider, logo selon l\'émetteur · Paiements réels v2 (rabais personnels (location gratuite avec carte enregistrée sans frais, part d\'un partenaire, ventes de FidjiCoach : abonnement direct, Athlète Plus, forfaits Solo et Pro); réglage « Web et application », sortie ajoutée à la main, lieu par défaut « Sans lieu précis »; pas de disponibilités en double, prévision du jour du cours, test Ruffier réparé; météo Environnement et Changement climatique Canada, Météo et Centres dans le menu, club retiré de cet appareil à la déconnexion; pied de page FidjiCoach, prix en dollars canadiens, frais estimés 3,1 % + 0,30 $, remboursement complet = cours annulé, paiements désactivés dans la démo, mention CAD sur les factures)';
 window.FC_BUILD=FC_BUILD;
 const C8={newer:null,told:false,hiddenAt:0,sw:null,busy:false};
