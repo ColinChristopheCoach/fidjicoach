@@ -3760,7 +3760,7 @@ document.addEventListener('submit',e=>{if(e.target.id==='itemForm'){const n=reco
 function codesTab(){const F=st.fmtD||(st.fmtD=JSON.parse(JSON.stringify(fmtCfg())));const sym=db.settings.codeSym||'qr';
   const keep=db.settings.codeFmt;db.settings.codeFmt=F;const ex=db.inventory.slice(0,4).map(i=>({i,c:pieceCodes(i,i.units&&i.units[0]||{num:1})}));db.settings.codeFmt=keep;
   const changed=JSON.stringify(F)!==JSON.stringify(fmtCfg());
-  return `<div class="two"><div class="panel fs" style="margin:0;border-top-color:var(--line)"><span class="eyebrow">Numéro d'inventaire</span><h3>Format des codes</h3>
+  return `<div class="two codes9"><div class="panel fs" style="margin:0;border-top-color:var(--line)"><span class="eyebrow">Numéro d'inventaire</span><h3>Format des codes</h3>
     <label class="field" style="max-width:160px"><span>Séparateur</span><input type="text" maxlength="1" data-fmt="sep" value="${esc(F.sep)}"></label>
     <div class="tablewrap"><table class="rtab fmt"><thead><tr><th>Ordre</th><th>Segment</th><th>Actif</th><th>Caractères</th><th>Type</th></tr></thead><tbody>${F.segs.map((s,n)=>`<tr><td><button class="btn-xs" data-a="fmtMove" data-n="${n}" data-d="-1" ${n?'':'disabled'} aria-label="Monter">↑</button><button class="btn-xs" data-a="fmtMove" data-n="${n}" data-d="1" ${n<F.segs.length-1?'':'disabled'} aria-label="Descendre">↓</button></td><td>${esc(s.label)}</td><td><input type="checkbox" data-fmt="on:${n}" ${s.on?'checked':''} aria-label="Actif"></td><td><input type="number" min="1" max="8" data-fmt="len:${n}" value="${s.len}" style="width:64px" aria-label="Caractères"></td><td><select data-fmt="type:${n}" aria-label="Type"><option value="L" ${s.type==='L'?'selected':''}>Lettres</option><option value="N" ${s.type==='N'?'selected':''}>Chiffres</option><option value="A" ${s.type==='A'?'selected':''}>Lettres et chiffres</option></select></td></tr>`).join('')}</tbody></table></div>
     <span class="lbl">Abréviations</span><div class="grid2" style="grid-template-columns:repeat(4,minmax(0,1fr))">${Object.keys(F.cat).map(k=>`<label class="field"><span>${k}</span><input type="text" data-fmt="cat:${k}" value="${esc(F.cat[k])}"></label>`).join('')}${Object.keys(F.tech).map(k=>`<label class="field"><span>${k}</span><input type="text" data-fmt="tech:${k}" value="${esc(F.tech[k])}"></label>`).join('')}</div>
@@ -3918,7 +3918,7 @@ FORM.pub='Cours de groupe public';
 ['plans','compet','cal'].forEach(k=>{if(!PTABS.includes(k)&&k!=='cal')PTABS.push(k)});
 const MENU=[
  ['nav.apropos','À propos','About','Menu du haut',false],['nav.centres','Centres','Ski centres','Menu du haut',false],['nav.meteo','Météo','Weather','Menu du haut',false],
- ['tab.accueil','Accueil','Home','Espace client',true],['tab.reserver','Réserver','Book','Espace client',true],['tab.cal','Mon calendrier','My calendar','Espace client',false],['tab.msg','Messages','Messages','Espace client',false],['tab.profil','Mon profil','My profile','Espace client',true],
+ ['tab.accueil','Accueil','Home','Espace client',true],['tab.reserver','Réserver','Book','Espace client',true],['tab.forfaits','Forfaits mensuels','Monthly plans','Espace client',false],['tab.panier','Mon panier','My cart','Espace client',false],['tab.cal','Mon calendrier','My calendar','Espace client',false],['tab.msg','Messages','Messages','Espace client',false],['tab.profil','Mon profil','My profile','Espace client',true],
  ['p.fiche','Ma fiche','My profile','Sous-menu Mon profil',true],['p.famille','Ma famille','My family','Sous-menu Mon profil',false],['p.docs','Documents','Documents','Sous-menu Mon profil',false],['p.plans','Mes plans d\'entraînement','My training plans','Sous-menu Mon profil',false],['p.compet','Mes compétitions et camps','My races and camps','Sous-menu Mon profil',false],['p.notifs','Notifications','Notifications','Sous-menu Mon profil',false],['p.reglages','Réglages','Settings','Sous-menu Mon profil',true],['p.parrain','Parrainage','Referrals','Sous-menu Mon profil',false],
  ['w.location','Location d\'équipement','Equipment rental','Services offerts',false],['w.public','Cours de groupe publics','Public group classes','Services offerts',false]];
 const UI0={palette:'nuit',en:false,labels:{},coach:{name:'Colin Christophe',tel:'819-640-2429',email:'colin.christophe@hotmail.fr',region:'Québec'},home:{name:'Cap-Rouge',lat:46.752,lon:-71.347},about:null};
@@ -11244,7 +11244,7 @@ const CMAP=()=>{const u=me();const t=st.tab||'accueil';const p=st.ptab;const tra
   const used=new Set(['abo']);const PP=k=>{used.add(k);return P(k)};
   const G=[
    ['',[T('accueil',LB('tab.accueil'),'home')]],
-   ['Cours et forfaits',[T('reserver',LB('tab.reserver'),'book'),T('forfaits','Forfaits mensuels','repeat'),T('panier','Mon panier','tag',cartOf(u).length),T('resa5','Mes réservations','list'),T('fact10','Mes factures','money'),
+   ['Cours et forfaits',[T('reserver',LB('tab.reserver'),'book'),...(shown('tab.forfaits')?[T('forfaits','Forfaits mensuels','repeat')]:[]),...(shown('tab.panier')?[T('panier','Mon panier','tag',cartOf(u).length)]:[]),T('resa5','Mes réservations','list'),T('fact10','Mes factures','money'),
      ...(feat('location')?[X('rent','Location d\'équipement','skis',false)]:[]),...(feat('public')&&pubSessions().length?[X('pub','Cours de groupe publics','users',false)]:[])]],
    ['Calendrier et messages',[...(feat('cal')?[T('cal',LB('tab.cal'),'cal')]:[]),...(shown('tab.msg')?[T('msg',LB('tab.msg'),'msg',unreadMsgClient(u))]:[]),PP('notifs'),X('find','Trouver mon entraîneur','pin',false)]],
    ['Mon entraînement',[...(mod('entrain')?[X('train','Enregistrer un entraînement','run',train)]:[]),PP('forme'),PP('charge'),PP('plans'),PP('compet'),PP('progres'),PP('video'),PP('appareils')]],
@@ -11300,7 +11300,7 @@ window.fcSideFor=function(u){if(u&&u.role==='admin'){const groups=AGROUPS().map(
 header=(old=>function(u){let h=old(u);if(!u)return h;
   const inApp=(st.view==='client'&&u.role==='client')||(st.view==='admin'&&u.role==='admin')||(['apropos','centres','meteo'].includes(st.view)&&!st.p3on&&(u.role==='admin'||(u.role==='client'&&u.onboarded)));
   const burger=inApp?`<button class="hicon v5burger" data-a="v5menu" aria-label="Menu" title="Menu"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>`:'';
-  const cart=u.role==='client'&&cartOf(u).length?`<button class="hicon v5cartb" data-a="v5go" data-t="panier" aria-label="Mon panier" title="Mon panier">${ico('tag')}<span class="rbadge">${cartOf(u).length}</span></button>`:'';
+  const cart=u.role==='client'&&shown('tab.panier')&&cartOf(u).length?`<button class="hicon v5cartb" data-a="v5go" data-t="panier" aria-label="Mon panier" title="Mon panier">${ico('tag')}<span class="rbadge">${cartOf(u).length}</span></button>`:'';
   return h.replace(/(<button class="hicon[^"]*" data-a="hNotif")/,cart+'$1').replace(/<button class="brand"/,burger+'<button class="brand"')})(header);
 
 /* ================= Forfaits mensuels et panier ================= */
@@ -24032,7 +24032,7 @@ document.head.insertAdjacentHTML('beforeend',`<style>
        recherche, « Tout cocher » (liste filtrée) et « Tout retirer » (avec confirmation). Dans la mise en place et la page Centres.
    D6. Calendrier : « + Compétition » dans la barre du calendrier et dans le jour touché (date déjà remplie), import Coupe Québec. */
 {
-const FC_BUILD='2026-12-04-v7t';                 /* à changer à chaque nouvelle version, avec le fichier version.txt */
+const FC_BUILD='2026-12-04-v7u';                 /* à changer à chaque nouvelle version, avec le fichier version.txt */
 const FC_BUILD_LBL='21 nov. 2026 · Factures : prix après rabais, export comptable mensuel, factures reçues à valider, logo selon l\'émetteur · Paiements réels v2 (rabais personnels (location gratuite avec carte enregistrée sans frais, part d\'un partenaire, ventes de FidjiCoach : abonnement direct, Athlète Plus, forfaits Solo et Pro); réglage « Web et application », sortie ajoutée à la main, lieu par défaut « Sans lieu précis »; pas de disponibilités en double, prévision du jour du cours, test Ruffier réparé; météo Environnement et Changement climatique Canada, Météo et Centres dans le menu, club retiré de cet appareil à la déconnexion; pied de page FidjiCoach, prix en dollars canadiens, frais estimés 3,1 % + 0,30 $, remboursement complet = cours annulé, paiements désactivés dans la démo, mention CAD sur les factures)';
 window.FC_BUILD=FC_BUILD;
 const C8={newer:null,told:false,hiddenAt:0,sw:null,busy:false};
@@ -28242,4 +28242,11 @@ try{Object.assign(EN5,{
 </script>
 <style>/* v7k (30 nov. 2026) : bandeau jaune « Mode réel » du compte admin retiré (demande de Colin) */
 .fcreal{display:none!important}</style>
+<style>/* v7u (4 déc. 2026) : page Codes, contrat et frais sur une colonne (la colonne Type était coupée) */
+.codes9{grid-template-columns:minmax(0,1fr)!important}
+.codes9 .rtab.fmt{width:100%}.codes9 .rtab.fmt td,.codes9 .rtab.fmt th{white-space:nowrap}
+.codes9 .rtab.fmt select{min-width:170px}
+.codes9 > .list{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:16px;align-items:start}
+@media (max-width:900px){.codes9 > .list{grid-template-columns:minmax(0,1fr)}}
+</style>
 </body></html>
