@@ -2,6 +2,10 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<key>NSHealthShareUsageDescription</key>
+	<string>FidjiCoach lit vos entraînements (Apple Watch et autres applications) et leur fréquence cardiaque dans Apple Santé pour les ajouter à Mes sorties, avec votre accord. Rien n'est écrit dans Apple Santé.</string>
+	<key>NSHealthUpdateUsageDescription</key>
+	<string>FidjiCoach n'écrit rien dans Apple Santé. Cette autorisation n'est pas utilisée.</string>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>fr_CA</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
