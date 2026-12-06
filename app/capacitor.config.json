@@ -3,7 +3,7 @@
   "appName": "FidjiCoach",
   "webDir": "www",
   "server": {
-    "url": "https://fidjicoach.ca/?source=app",
+    "url": "https://fidjicoach.ca/apercu.html?source=app",
     "cleartext": false,
     "errorPath": "hors-ligne.html",
     "allowNavigation": [
@@ -24,7 +24,8 @@
     "scheme": "FidjiCoach"
   },
   "android": {
-    "allowMixedContent": false
+    "allowMixedContent": false,
+    "useLegacyBridge": true
   },
   "plugins": {
     "SplashScreen": {

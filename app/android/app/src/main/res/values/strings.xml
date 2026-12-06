@@ -4,4 +4,6 @@
     <string name="title_activity_main">FidjiCoach</string>
     <string name="package_name">ca.fidjicoach.app</string>
     <string name="custom_url_scheme">ca.fidjicoach.app</string>
+    <string name="capacitor_background_geolocation_notification_channel_name">Sortie en cours</string>
+    <string name="capacitor_background_geolocation_notification_color">#13325b</string>
 </resources>
