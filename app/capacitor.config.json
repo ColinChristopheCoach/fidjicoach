@@ -1,0 +1,41 @@
+{
+  "appId": "ca.fidjicoach.app",
+  "appName": "FidjiCoach",
+  "webDir": "www",
+  "server": {
+    "url": "https://fidjicoach.ca/?source=app",
+    "cleartext": false,
+    "errorPath": "hors-ligne.html",
+    "allowNavigation": [
+      "fidjicoach.ca",
+      "*.fidjicoach.ca",
+      "*.supabase.co",
+      "checkout.stripe.com",
+      "connect.stripe.com",
+      "billing.stripe.com",
+      "js.stripe.com",
+      "hooks.stripe.com",
+      "accounts.spotify.com"
+    ]
+  },
+  "ios": {
+    "contentInset": "never",
+    "limitsNavigationsToAppBoundDomains": false,
+    "scheme": "FidjiCoach"
+  },
+  "android": {
+    "allowMixedContent": false
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 1200,
+      "backgroundColor": "#13325b",
+      "showSpinner": false
+    },
+    "StatusBar": {
+      "style": "DARK",
+      "backgroundColor": "#13325b",
+      "overlaysWebView": false
+    }
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "name": "fidjicoach-app",
+  "version": "1.0.0",
+  "private": true,
+  "description": "App native FidjiCoach (App Store et Google Play) : coquille Capacitor autour de fidjicoach.ca",
+  "scripts": {
+    "sync": "cap sync",
+    "assets": "capacitor-assets generate --iconBackgroundColor '#13325b' --splashBackgroundColor '#13325b' --iconBackgroundColorDark '#13325b' --splashBackgroundColorDark '#13325b'"
+  },
+  "dependencies": {
+    "@capacitor/android": "^9.1.0",
+    "@capacitor/app": "^9.0.2",
+    "@capacitor/core": "^9.1.0",
+    "@capacitor/ios": "^9.1.0",
+    "@capacitor/splash-screen": "^9.0.2",
+    "@capacitor/status-bar": "^9.0.2"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "^4.0.0",
+    "@capacitor/cli": "^9.1.0"
+  }
+}
