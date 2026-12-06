@@ -27725,6 +27725,33 @@ window.fcHealth={run,name:NAME};
 </script>
 
 <script>
+/* ================= App native, étape 2 (6 déc. 2026) : achats numériques cachés dans l'app =================
+   Décision de Colin : les abonnements numériques (abonnement direct, forfaits mensuels et panier, Athlète Plus, licence de club,
+   forfait de l'entraîneur) se vendent sur le web seulement. Les règles d'Apple (3.1.1) et de Google exigent leur propre système
+   de paiement pour ces achats dans une app : dans l'app, ces boutons et ces pages sont donc cachés.
+   Restent offerts dans l'app : cours, fartage, location, frais de cours, parts de groupe (services en personne, payés par Stripe).
+   L'accès déjà acheté sur le web fonctionne normalement dans l'app. Sur le web, rien ne change. */
+(function(){
+const C=window.Capacitor;
+let isNat=false;try{isNat=!!(C&&typeof C.isNativePlatform==='function'&&C.isNativePlatform())}catch(e){}
+if(!isNat)return;
+const BUY=['aboGo','apBuy','subGo','subPick','subAdd','v5cartAdd','v5pay','licPay','fcPayFee','fcSubResume'];
+const PAGES=['forfaits','panier'];
+const MSG='Non offert dans l\'application.';
+const css=BUY.map(a=>`html.fc-native [data-a="${a}"]`).concat(PAGES.map(t=>`html.fc-native [data-a="v5go"][data-t="${t}"]`)).join(',')+'{display:none!important}';
+try{document.head.insertAdjacentHTML('beforeend','<style id="fc-native-achats">'+css+'</style>')}catch(e){}
+const wrap=()=>{if(typeof A!=='object'||!A)return false;
+  BUY.forEach(k=>{if(typeof A[k]==='function'&&!A[k].fcNat){const f=function(){flash(MSG)};f.fcNat=true;A[k]=f}});
+  if(typeof A.v5go==='function'&&!A.v5go.fcNat){const old=A.v5go;const f=function(d){if(d&&PAGES.includes(d.t)){flash(MSG);return}return old.apply(this,arguments)};f.fcNat=true;A.v5go=f}
+  return true};
+wrap();setTimeout(wrap,3000);setTimeout(wrap,10000);
+/* si une page d'achat est déjà ouverte (lien direct), revenir à l'accueil */
+try{if(typeof render==='function')render=(old=>function(){try{if(typeof st==='object'&&PAGES.includes(st.tab))st.tab='accueil'}catch(e){}return old.apply(this,arguments)})(render)}catch(e){}
+window.fcNativeAchats={hidden:BUY.concat(PAGES)};
+})();
+</script>
+
+<script>
 /* ================= Refonte « web et app », lot 3 (19 et 20 nov. 2026) : rabais personnels, parties 1 à 3 =================
    Décisions de Colin : l'administrateur de FidjiCoach crée un rabais de 1 à 100 % pour une personne précise (compte existant
    ou courriel invité), pour toujours ou pour un seul achat. Lié à la personne (jamais un code à transmettre). Non cumulable :
