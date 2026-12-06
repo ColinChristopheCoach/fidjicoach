@@ -6568,9 +6568,10 @@ async function wakeLock(){try{if(navigator.wakeLock){REC.wl=await navigator.wake
 document.addEventListener('visibilitychange',()=>{const R=st.rec;if(!R||(R.status!=='run'&&R.status!=='pause'))return;
   if(document.visibilityState==='hidden'){R.hidAt=Date.now();try{recDraft()}catch(e){}return}
   const away=R.hidAt?(Date.now()-R.hidAt)/1000:0;R.hidAt=null;
-  if(REC.watch!=null){try{navigator.geolocation.clearWatch(REC.watch)}catch(e){}REC.watch=null}
-  if(R.status==='run'){recStartGps();if(!REC.wl)wakeLock();if(!REC.timer)REC.timer=setInterval(recTick,1000)}
-  if(away>=20&&R.status==='run'&&R.src==='gps'){R.gapWarn=(R.gapWarn||0)+away;try{flash('Le GPS a été coupé pendant '+Math.round(away/60)+' min (écran verrouillé ou app en arrière-plan). Ce bout sera tracé en ligne droite.')}catch(e){}}
+  const natGps=!!(window.fcNativeGps&&window.fcNativeGps.active);
+  if(!natGps&&REC.watch!=null){try{navigator.geolocation.clearWatch(REC.watch)}catch(e){}REC.watch=null}
+  if(R.status==='run'){if(!natGps||REC.watch==null)recStartGps();if(!REC.wl)wakeLock();if(!REC.timer)REC.timer=setInterval(recTick,1000)}
+  if(away>=20&&R.status==='run'&&R.src==='gps'&&!(window.fcNativeGps&&window.fcNativeGps.active)){R.gapWarn=(R.gapWarn||0)+away;try{flash('Le GPS a été coupé pendant '+Math.round(away/60)+' min (écran verrouillé ou app en arrière-plan). Ce bout sera tracé en ligne droite.')}catch(e){}}
   try{render()}catch(e){}});
 Object.assign(A,{
   recStart(){const u=me();const R=st.rec&&st.rec.status==='ready'?st.rec:recNew(u);R.status='run';R.t0=Date.now();R.tick=Date.now();st.rec=R;const S=(db.share||{})[u.id];if(S&&S.dur==='act'){S.on=true;S.since=Date.now();save()}
@@ -27614,6 +27615,44 @@ Object.assign(A,{
       flash(S.web?'Ces fonctions sont de nouveau offertes sur le web.':'Ces fonctions sont maintenant réservées à l\'application.')}
     catch(e){flash('Réglage non enregistré : '+(e&&e.message||e))}
     finally{S.busy=false;st.wlAsk=false;apply();render()}}});
+})();
+</script>
+
+<script>
+/* ================= App native, étape 2 (6 déc. 2026) : GPS en arrière-plan =================
+   Dans l'app de l'App Store et de Google Play (Capacitor), navigator.geolocation est remplacé par le module natif
+   BackgroundGeolocation : la sortie continue d'être tracée écran verrouillé, téléphone dans la poche.
+   Sur le web, rien ne change (ce bloc ne fait rien hors de l'app). */
+(function(){
+const C=window.Capacitor;
+let isNat=false;try{isNat=!!(C&&typeof C.isNativePlatform==='function'&&C.isNativePlatform())}catch(e){}
+if(!isNat)return;
+document.documentElement.classList.add('fc-native');
+let BG=null;
+try{BG=(typeof C.registerPlugin==='function')?C.registerPlugin('BackgroundGeolocation'):(C.Plugins&&C.Plugins.BackgroundGeolocation)}catch(e){}
+if(!BG||!navigator.geolocation)return;
+const geo=navigator.geolocation;
+const toPos=l=>({timestamp:l.time||Date.now(),coords:{latitude:l.latitude,longitude:l.longitude,accuracy:l.accuracy,altitude:(l.altitude==null?null:l.altitude),
+  altitudeAccuracy:(l.altitudeAccuracy==null?null:l.altitudeAccuracy),heading:(l.bearing==null?null:l.bearing),speed:(l.speed==null?null:l.speed)}});
+const ids=new Map();let seq=1;
+let notifAsked=false;
+const askNotif=async()=>{if(notifAsked)return;notifAsked=true;try{const LN=C.registerPlugin?C.registerPlugin('LocalNotifications'):(C.Plugins&&C.Plugins.LocalNotifications);
+  if(LN&&C.getPlatform&&C.getPlatform()==='android'){const p=await LN.checkPermissions();if(p&&p.display!=='granted')await LN.requestPermissions()}}catch(e){}};
+const watch=function(ok,err){
+  const id=seq++;ids.set(id,null);
+  askNotif().finally(()=>{if(!ids.has(id))return;
+  BG.addWatcher({backgroundMessage:'FidjiCoach trace votre sortie.',backgroundTitle:'Sortie en cours',requestPermissions:true,stale:false,distanceFilter:3},
+    (loc,e)=>{
+      if(!ids.has(id))return;
+      if(e){if(e.code==='NOT_AUTHORIZED'){try{if(confirm('FidjiCoach a besoin de la position pour tracer votre sortie. Ouvrir les réglages?'))BG.openSettings()}catch(_){}}
+            if(typeof err==='function')try{err({code:1,message:e.message||String(e)})}catch(_){};return}
+      if(loc&&typeof ok==='function')try{ok(toPos(loc))}catch(_){}
+    }).then(wid=>{if(ids.has(id))ids.set(id,wid);else BG.removeWatcher({id:wid}).catch(()=>{})}).catch(e=>{if(typeof err==='function')try{err({code:2,message:String(e)})}catch(_){}})});
+  return id};
+const clear=function(id){if(!ids.has(id))return;const wid=ids.get(id);ids.delete(id);if(wid)BG.removeWatcher({id:wid}).catch(()=>{})};
+try{Object.defineProperty(geo,'watchPosition',{value:watch,configurable:true,writable:true});Object.defineProperty(geo,'clearWatch',{value:clear,configurable:true,writable:true})}
+catch(e){try{geo.watchPosition=watch;geo.clearWatch=clear}catch(_){}}
+window.fcNativeGps={active:true,watchers:ids};
 })();
 </script>
 
