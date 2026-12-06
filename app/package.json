@@ -5,7 +5,8 @@
   "description": "App native FidjiCoach (App Store et Google Play) : coquille Capacitor autour de fidjicoach.ca",
   "scripts": {
     "sync": "cap sync",
-    "assets": "capacitor-assets generate --iconBackgroundColor '#13325b' --splashBackgroundColor '#13325b' --iconBackgroundColorDark '#13325b' --splashBackgroundColorDark '#13325b'"
+    "assets": "capacitor-assets generate --iconBackgroundColor '#13325b' --splashBackgroundColor '#13325b' --iconBackgroundColorDark '#13325b' --splashBackgroundColorDark '#13325b'",
+    "postinstall": "node scripts/correctifs.js"
   },
   "dependencies": {
     "@capacitor-community/background-geolocation": "^1.3.2",
