@@ -27657,6 +27657,74 @@ window.fcNativeGps={active:true,watchers:ids};
 </script>
 
 <script>
+/* ================= App native, étape 2 (6 déc. 2026) : Apple Santé et Health Connect =================
+   Dans l'app seulement. Mes sorties › « Importer d'Apple Santé » (iPhone) ou « Importer de Health Connect » (Android) :
+   lit les entraînements (Apple Watch et autres applications) et leur fréquence cardiaque, avec l'accord de la personne,
+   et les ajoute à Mes sorties sans tracé, comme une sortie saisie à la main. Lecture seulement : rien n'est écrit dans Santé.
+   Sans doublon : même identifiant de Santé, ou une sortie qui commence à moins de 2 minutes d'écart.
+   Après une première importation, les nouvelles séances arrivent toutes seules à l'ouverture de l'app (au plus aux 30 minutes). */
+(function(){
+const C=window.Capacitor;
+let isNat=false;try{isNat=!!(C&&typeof C.isNativePlatform==='function'&&C.isNativePlatform())}catch(e){}
+if(!isNat)return;
+let H=null;try{H=(typeof C.registerPlugin==='function')?C.registerPlugin('Health'):(C.Plugins&&C.Plugins.Health)}catch(e){}
+if(!H)return;
+const IOS=(()=>{try{return C.getPlatform()==='ios'}catch(e){return true}})();
+const NAME=IOS?'Apple Santé':'Health Connect';
+const KOK='fc-health-ok',KLAST='fc-health-last';
+const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}};
+const MAP={crossCountrySkiing:'classique',skiing:'classique',snowSports:'classique',downhillSkiing:'alpin',snowboarding:'alpin',
+  running:'course',runningTreadmill:'course',trackAndField:'course',walking:'marche',hiking:'rando',
+  cycling:'velo',bikingStationary:'velo',handCycling:'velo',snowshoeing:'raquette',
+  skating:'patinglace',iceSkating:'patinglace',skatingSports:'patinglace',
+  paddling:'kayak',paddleSports:'kayak',rowing:'kayak',swimming:'natation',swimmingOpenWater:'natation',swimmingPool:'natation'};
+const READ=['workouts','heartRate','distance','calories'];
+let busy=false;
+async function hrOf(w){try{const r=await H.readSamples({dataType:'heartRate',startDate:w.startDate,endDate:w.endDate,limit:5000,ascending:true});
+  const v=((r&&r.samples)||[]).map(x=>Number(x.value)).filter(x=>x>=30&&x<=230);if(!v.length)return {avg:null,max:null,hrs:[]};
+  return {avg:Math.round(v.reduce((a,b)=>a+b,0)/v.length),max:Math.round(Math.max(...v))}}catch(e){return {avg:null,max:null}}}
+async function run(silent){
+  if(busy)return;const u=(typeof me==='function')?me():null;if(!u){if(!silent)flash('Connectez-vous d\'abord');return}
+  busy=true;let added=0,skipped=0;
+  try{
+    const av=await H.isAvailable();if(!av||!av.available){if(!silent){if(!IOS&&confirm('Health Connect n\'est pas installé ou pas à jour sur ce téléphone. Ouvrir les réglages de Health Connect?'))try{await H.openHealthConnectSettings()}catch(e){}else if(IOS)flash(NAME+' n\'est pas disponible sur cet appareil')}return}
+    if(!silent){await H.requestAuthorization({read:READ,requestHistoryAccess:true});ls(KOK,'1')}
+    const last=Number(ls(KLAST))||0;
+    const from=new Date(last?last-6*3600e3:Date.now()-60*864e5).toISOString();const to=new Date().toISOString();
+    let anchor,list=[],pages=0;
+    do{const r=await H.queryWorkouts({startDate:from,endDate:to,limit:100,ascending:true,anchor});list=list.concat((r&&r.workouts)||[]);anchor=r&&r.anchor;pages++}while(anchor&&pages<10);
+    db.acts=db.acts||[];
+    for(const w of list){
+      const type=MAP[w.workoutType];if(!type){skipped++;continue}
+      const start=new Date(w.startDate).getTime();const end=new Date(w.endDate).getTime();if(!isFinite(start)||!isFinite(end)||end<=start)continue;
+      const ext='hk:'+(w.platformId||(w.workoutType+':'+start));
+      if(db.acts.some(x=>x.userId===u.id&&(x.extId===ext||Math.abs((x.start||0)-start)<120000)))continue;
+      const dur=Math.round(Number(w.duration)||((end-start)/1000));if(dur<60)continue;
+      const hr=await hrOf(w);const t=(typeof trType==='function')?trType(type):[type,type];
+      const src=(w.sourceName?w.sourceName+' · ':'')+NAME;
+      db.acts.push({id:'a'+uid(),userId:u.id,type,start,cid:'nogps',cname:'Sans lieu précis',nogps:true,imported:true,extId:ext,pts:[],hrs:[],
+        dist:Math.round(Number(w.totalDistance)||0),dur,elapsed:Math.round((end-start)/1000),gain:0,loss:0,maxSpd:0,hrAvg:hr.avg,hrMax:hr.max,splits:[],
+        kcal:w.totalEnergyBurned?Math.round(w.totalEnergyBurned):null,src,title:(t&&t[1]||'Sortie')+' ('+NAME+')',note:'',
+        shared:u.role==='client',rpe:null,comments:[],sv:3});
+      added++}
+    ls(KLAST,String(Date.now()));
+    if(added){save();render()}
+    if(!silent)flash(added?added+(added>1?' sorties importées':' sortie importée')+' de '+NAME:'Aucune nouvelle sortie dans '+NAME+(skipped?' ('+skipped+' séance'+(skipped>1?'s':'')+' d\'un autre sport ignorée'+(skipped>1?'s':'')+')':''));
+    else if(added)flash(added+(added>1?' nouvelles sorties':' nouvelle sortie')+' de '+NAME);
+  }catch(e){console.warn('Santé',e);if(!silent)flash('Importation impossible : '+(e&&e.message||e))}
+  finally{busy=false}}
+A.actHealthImport=()=>run(false);
+if(typeof histV==='function')histV=(old=>function(u){let h=old.apply(this,arguments);try{
+    const btn='<button class="btn btn-plain btn-sm" data-a="actHealthImport">'+(IOS?'Importer d\'Apple Santé':'Importer de Health Connect')+'</button>';const k='<div class="actions" style="margin:16px 0 10px">';
+    h=h.includes(k)?h.replace(k,k+btn):`<div class="actions" style="margin:16px 0 10px">${btn}</div>`+h}catch(e){}return h})(histV);
+const auto=()=>{if(ls(KOK)!=='1')return;const last=Number(ls(KLAST))||0;if(Date.now()-last<30*60e3)return;run(true)};
+setTimeout(auto,8000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(auto,1500)});
+window.fcHealth={run,name:NAME};
+})();
+</script>
+
+<script>
 /* ================= Refonte « web et app », lot 3 (19 et 20 nov. 2026) : rabais personnels, parties 1 à 3 =================
    Décisions de Colin : l'administrateur de FidjiCoach crée un rabais de 1 à 100 % pour une personne précise (compte existant
    ou courriel invité), pour toujours ou pour un seul achat. Lié à la personne (jamais un code à transmettre). Non cumulable :
