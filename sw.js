@@ -4,8 +4,11 @@
    3. Notifications poussées : affichage, et ouverture au bon endroit quand on touche la notification (?n=<avis>).
    4. Corrections 8 : la page est redemandée au réseau sans jamais retomber par erreur sur la vieille copie (cause probable
       de « l'app installée ne montre pas la même version que Chrome »); version.txt n'est jamais gardé en réserve.
+   5. 19 déc. 2026 : seule la vraie page d'accueil (/ ou /index.html) est gardée comme page de secours. Avant, n'importe quelle
+      page ouverte (politique de confidentialité, conditions, aperçu…) prenait sa place, et sans réseau l'app ouvrait sur cette page.
+      Les autres pages gardent leur propre copie. Le nouveau numéro de réserve efface l'ancienne réserve fautive sur chaque appareil.
    Les appels à Supabase (comptes, réservations, messages…) ne passent jamais par la réserve. */
-const VERSION = 'fc-2026-11-07-c8';
+const VERSION = 'fc-2026-12-19-sw2';
 const CACHE = VERSION;
 const SHELL = ['/', '/index.html', '/manifest.webmanifest', '/fidjicoach-logo.png', '/icon-192.png', '/icon-512.png', '/icon-512-maskable.png', '/apple-touch-icon.png', '/badge-96.png'];
 const LIBS = [
@@ -41,17 +44,24 @@ self.addEventListener('message', (e) => {
 });
 
 /* --- réserve --- */
+const OFFLINE = () => new Response('<!doctype html><meta charset="utf-8"><title>FidjiCoach</title><p style="font-family:sans-serif;padding:24px">Vous êtes hors ligne. Ouvrez FidjiCoach de nouveau quand le réseau sera revenu.</p>', { status: 503, headers: { 'Content-Type': 'text/html; charset=utf-8' } });
 async function networkFirstPage(req) {
   const c = await caches.open(CACHE);
+  const path = new URL(req.url).pathname;
+  const home = path === '/' || path === '/index.html';          // la page de l'app (avec ou sans ?entraineur=…, ?n=…)
   try {
     // Corrections 8 : on redemande l'adresse elle-même (une requête « navigate » recopiée avec des options peut être refusée
     // par le navigateur, et l'app retombait alors sur la vieille copie gardée en réserve)
     let r = await fetch(req.url, { cache: 'no-store', credentials: 'same-origin' });
     if (r && r.redirected) r = new Response(await r.blob(), { status: r.status, statusText: r.statusText, headers: r.headers });
-    if (r && r.ok && !/\/version\.txt/.test(req.url)) { c.put('/index.html', r.clone()); c.put('/', r.clone()); }
+    if (r && r.ok) {
+      if (home) { c.put('/index.html', r.clone()); c.put('/', r.clone()); }
+      else if (/\.html$/.test(path)) c.put(path, r.clone());       // les autres pages : chacune sa propre copie
+    }
     return r;
   } catch (_) {
-    return (await c.match('/index.html')) || (await c.match('/')) || new Response('<!doctype html><meta charset="utf-8"><title>FidjiCoach</title><p style="font-family:sans-serif;padding:24px">Vous êtes hors ligne. Ouvrez FidjiCoach de nouveau quand le réseau sera revenu.</p>', { status: 503, headers: { 'Content-Type': 'text/html; charset=utf-8' } });
+    if (home) return (await c.match('/index.html')) || (await c.match('/')) || OFFLINE();
+    return (await c.match(path)) || OFFLINE();
   }
 }
 async function staleWhileRevalidate(req) {
