@@ -1203,8 +1203,8 @@ function seed(){
   const b3={id:'b3',ref:'CC-9FTA',owner:'u1',type:'fartage',formule:'ind',tech:'Classique',dur:60,qty:1,nb:1,lieu:'Domaine de Maizerets',created:'2026-09-28',
     sessions:[S('2026-10-03','10:00')],gone:[],rental:{},shareCode:null,cancelled:false,
     parts:[{userId:'u1',amount:90,method:'carte',paid:true,paidAt:'2026-09-28',lines:[['Atelier de fartage · Individuel · Classique · 1 h',90]]}]};
-  const EX=[['Bon','Hier soir','Toutes les pistes','Neige damée, traces fermes (exemple)'],['Excellent','Ce matin, 6 h','Toutes les pistes','5 cm de neige fraîche, glisse rapide (exemple)'],['Passable','Il y a 2 jours','La plupart des pistes','Traces durcies, glace par endroits en descente (exemple)']];
-  const centres=CENTRES.map(([n,l,url,lat,lon,ok,tech,km,acces,loc,info,condUrl],k)=>{const e=ok?EX[k%3]:['','','',''];return {src:/Mercier|Duchesnay|Moulin/.test(n)?'nordic':condUrl?'page':'manuel',carte:(CARTES[n]||[''])[0],carteLbl:(CARTES[n]||['',''])[1],live:LIVE[n]||'',id:uid(),name:n,lieu:l,url,lat,lon,ok:!!ok,tech,km,acces,loc,info,condUrl,cam:'',etat:e[0],damage:e[1],ouvertes:e[2],cond:e[3],condMaj:ok?'Exemple de démonstration':''}});
+  const EX=[['','','',''],['','','',''],['','','','']];
+  const centres=CENTRES.map(([n,l,url,lat,lon,ok,tech,km,acces,loc,info,condUrl],k)=>{const e=ok?EX[k%3]:['','','',''];return {src:/Mercier|Duchesnay|Moulin/.test(n)?'nordic':condUrl?'page':'manuel',carte:(CARTES[n]||[''])[0],carteLbl:(CARTES[n]||['',''])[1],live:LIVE[n]||'',id:uid(),name:n,lieu:l,url,lat,lon,ok:!!ok,tech,km,acces,loc,info,condUrl,cam:'',etat:e[0],damage:e[1],ouvertes:e[2],cond:e[3],condMaj:''}});
   const A1=(e,sm,a)=>({email:e,sms:sm,app:a});
   const rentals=[{id:'r1',userId:'u2',items:{[inv[4].id]:1,[inv[13].id]:1},kind:'mois',from:'2026-12-20',to:'2027-01-19',amount:105,method:'carte',paid:true,paidAt:'2026-10-06',created:'2026-10-06'}];
   return {users:[admin,{...marie,onboarded:true},{...jean,onboarded:true}],slots,bookings:[b1,b2,b3],inventory:inv,rentals,centres,notifs,cals,perso,invSeq:0,ctypes:JSON.parse(JSON.stringify(CT0)),
@@ -1571,12 +1571,12 @@ function sendMsg(conv,fromId,text){const m={id:uid(),from:fromId,text,at:nowStr(
 /* ---------- État des pistes ---------- */
 const ETATS={Excellent:'ok',Bon:'ok',Passable:'warn',Difficile:'warn',Fermé:'bad'};
 function condBlock(c){
-  if(!autoCond(c))return `<div class="cond"><b>État des pistes</b><p class="muted small">Ce centre ne publie pas ses conditions automatiquement. Consultez son site avant de partir.</p><p class="small"><a href="${esc(c.condUrl||c.url)}" target="_blank" rel="noopener">Site du centre ↗</a></p></div>`;
+  const off=c.live||c.condUrl||c.url||'';const offL=c.live?'Conditions en direct (Nordic Pulse) ↗':c.condUrl?'Conditions officielles du centre ↗':'Site du centre ↗';
   const has=c.etat||c.damage||c.ouvertes||c.cond;
   return `<div class="cond"><div class="row" style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center"><b>État des pistes</b>${c.etat?`<span class="pill ${ETATS[c.etat]||'neutral'}">${esc(c.etat)}</span>`:''}</div>
-  ${has?`<dl class="kv small">${c.damage?`<dt>Dernier damage</dt><dd>${esc(c.damage)}</dd>`:''}${c.ouvertes?`<dt>Pistes ouvertes</dt><dd>${esc(c.ouvertes)}</dd>`:''}${c.cond?`<dt>Conditions</dt><dd>${esc(c.cond)}</dd>`:''}${c.condMaj?`<dt>Mis à jour</dt><dd>${esc(c.condMaj)}</dd>`:''}</dl>`:'<p class="muted small">Aucune condition publiée pour ce centre.</p>'}
-  <p class="small muted">Source : ${SRC[c.src||'manuel']}</p>
-  ${c.condUrl?`<p class="small"><a href="${esc(c.condUrl)}" target="_blank" rel="noopener">Conditions officielles du centre ↗</a></p>`:''}</div>`}
+  ${has?`<dl class="kv small">${c.damage?`<dt>Dernier damage</dt><dd>${esc(c.damage)}</dd>`:''}${c.ouvertes?`<dt>Pistes ouvertes</dt><dd>${esc(c.ouvertes)}</dd>`:''}${c.cond?`<dt>Conditions</dt><dd>${esc(c.cond)}</dd>`:''}${c.condMaj?`<dt>Mis à jour</dt><dd>${esc(c.condMaj)}</dd>`:''}</dl><p class="small muted">Noté par votre entraîneur. Vérifiez la page officielle avant de partir.</p>`
+  :'<p class="muted small">Les conditions changent chaque jour. Consultez la page officielle du centre avant de partir.</p>'}
+  ${off?`<p class="small"><a href="${esc(off)}" target="_blank" rel="noopener">${offL}</a></p>`:''}</div>`}
 
 /* ---------- Première configuration ---------- */
 function onboardV(u){const s=st.ob||1;
@@ -1588,7 +1588,7 @@ function onboardV(u){const s=st.ob||1;
     <div class="actions" style="margin-top:18px"><button class="btn btn-accent" data-a="obDone">Terminer et réserver</button><button class="btn btn-plain" data-a="obBack">Retour au profil</button></div>`}</main>`}
 
 /* ================= v7 : module Centres pour tous ================= */
-const SRC={nordic:'Automatique · Nordic Pulse',page:'Automatique · page de conditions du centre',manuel:'Mis à jour par Colin'};
+const SRC={nordic:'Nordic Pulse',page:'page de conditions du centre',manuel:'votre entraîneur'};
 function centreMatch(c,f){
   if(f.rive!=='Tous'&&rive(c)!==f.rive)return false;
   if(f.tech==='Classique'&&!/lassique/.test(c.tech))return false;
@@ -1618,7 +1618,7 @@ function centresV(inClient){
     ${mapV('C',sel&&sel.id,list)}
     ${detail}
     <div class="ccgrid">${list.map(card).join('')||'<div class="empty">Aucun centre ne correspond à ces filtres.</div>'}</div>
-    <p class="muted small" style="margin-top:14px">Météo et état des pistes : données d'exemple dans la démo. Infos des centres selon leurs sites officiels et Québec Cité, à confirmer avec chaque centre.</p>`;
+    <p class="muted small" style="margin-top:14px">Météo : prévisions d'Environnement et Changement climatique Canada. État des pistes : page officielle de chaque centre. Infos des centres selon leurs sites officiels et Québec Cité, à confirmer avec chaque centre.</p>`;
   return inClient?body:`<main class="wrap app"><div class="apphead"><div><span class="eyebrow">Québec et Lévis</span><h2>Centres de ski de fond</h2></div></div>${body}</main>`;
 }
 
@@ -1997,7 +1997,7 @@ function adminDispo(){
     <p class="muted small">Dans Calendrier Apple, partagez le calendrier en « Calendrier public » et collez le lien ici. Vos événements servent seulement à placer vos disponibilités; les clients ne les voient jamais.</p></aside></div>`;
 }
 function adminCentres(){
-  return `<p class="info" style="margin-bottom:10px">Les visiteurs voient l'état des pistes seulement pour les centres à mise à jour automatique (Nordic Pulse ou page de conditions). Pour les autres, ils sont dirigés vers le site du centre.</p><p class="muted" style="margin-bottom:14px">Cochez les centres où vous donnez des cours : seuls ceux-ci apparaissent sur la carte de réservation. Complétez leur fiche pour vos clients. Les infos de départ viennent de Québec Cité et sont à valider.</p>
+  return `<p class="info" style="margin-bottom:10px">L'état des pistes n'est pas lu automatiquement. Vos clients voient le lien des conditions officielles de chaque centre, et l'état que vous entrez vous-même dans la fiche (effacez-le quand il n'est plus à jour).</p><p class="muted" style="margin-bottom:14px">Cochez les centres où vous donnez des cours : seuls ceux-ci apparaissent sur la carte de réservation. Complétez leur fiche pour vos clients. Les infos de départ viennent de Québec Cité et sont à valider.</p>
   ${mapV('A',st.selCentre)}
   <div class="list" style="gap:6px;margin-top:14px">${db.centres.map(c=>`<div class="invrow"><span><b>${esc(c.name)}</b><br><small>${esc(c.lieu)} · ${[c.tech,c.km].filter(Boolean).map(esc).join(' · ')||'Fiche à compléter'}</small></span>
     <span class="actions"><label class="small" style="display:flex;gap:6px;align-items:center"><input type="checkbox" data-cok="${c.id}" ${c.ok?'checked':''}> Autorisé</label><button class="btn-xs" data-a="editCentre" data-c="${c.id}">Modifier la fiche</button></span></div>`).join('')}</div>`;
@@ -15369,7 +15369,7 @@ function c4ctrV(c,u){const T=today();const L=(c.centres||[]).map(id=>(db.centres
     <div style="margin-top:10px">${condBlock(sel)}</div>
     ${here.length?`<p class="small" style="margin-top:8px"><b>Séances ici cette semaine :</b> ${here.map(o=>dfmt(o.date)+' '+o.start+' ('+esc(gName(c,o.g))+')').join(' · ')}</p>`:''}
     <div class="actions" style="margin-top:10px">${sel.carte?`<a class="btn btn-sm btn-plain" href="${esc(sel.carte)}" target="_blank" rel="noopener">Carte officielle des pistes ↗</a>`:''}${sel.url?`<a class="btn btn-sm btn-plain" href="${esc(sel.url)}" target="_blank" rel="noopener">Site du centre ↗</a>`:''}</div>
-    ${map}</article><p class="small muted" style="margin-top:8px">Météo et état des pistes : données d'exemple dans la démo.</p>`}
+    ${map}</article><p class="small muted" style="margin-top:8px">Météo : prévisions d'Environnement et Changement climatique Canada. État des pistes : page officielle de chaque centre.</p>`}
 VIEWS.c4ctr=c4ctrV;VIEWS.a_ctr=c4ctrV;
 A.c4ctrPick=function(d){st.c4ctr=d.c;st.ctrHl=null;render()};
 
@@ -24033,7 +24033,7 @@ document.head.insertAdjacentHTML('beforeend',`<style>
        recherche, « Tout cocher » (liste filtrée) et « Tout retirer » (avec confirmation). Dans la mise en place et la page Centres.
    D6. Calendrier : « + Compétition » dans la barre du calendrier et dans le jour touché (date déjà remplie), import Coupe Québec. */
 {
-const FC_BUILD='2026-12-04-v7.22';                 /* à changer à chaque nouvelle version, avec le fichier version.txt */
+const FC_BUILD='2026-12-21-v7.23';                 /* à changer à chaque nouvelle version, avec le fichier version.txt */
 const FC_BUILD_LBL='21 nov. 2026 · Factures : prix après rabais, export comptable mensuel, factures reçues à valider, logo selon l\'émetteur · Paiements réels v2 (rabais personnels (location gratuite avec carte enregistrée sans frais, part d\'un partenaire, ventes de FidjiCoach : abonnement direct, Athlète Plus, forfaits Solo et Pro); réglage « Web et application », sortie ajoutée à la main, lieu par défaut « Sans lieu précis »; pas de disponibilités en double, prévision du jour du cours, test Ruffier réparé; météo Environnement et Changement climatique Canada, Météo et Centres dans le menu, club retiré de cet appareil à la déconnexion; pied de page FidjiCoach, prix en dollars canadiens, frais estimés 3,1 % + 0,30 $, remboursement complet = cours annulé, paiements désactivés dans la démo, mention CAD sur les factures)';
 window.FC_BUILD=FC_BUILD;
 const C8={newer:null,told:false,hiddenAt:0,sw:null,busy:false};
@@ -28443,5 +28443,25 @@ try{Object.assign(EN5,{
   if(ENA)Object.defineProperty(GUIDE_EN,'client',{configurable:true,enumerable:true,get(){try{return build(true)}catch(e){console.warn('Guide',e);return ENA}},set(a){}});
   window.fcGuideVis=V;
 }catch(e){console.warn('v7v guide',e)}})();
+</script>
+
+<script>
+/* ================= v7.23 (21 déc. 2026) : plus aucune donnée d'exemple pour les centres =================
+   - État des pistes : les anciennes valeurs d'exemple (« (exemple) », « Exemple de démonstration ») sont effacées des centres
+     de l'appareil; seules restent les conditions entrées par l'entraîneur, avec le lien officiel du centre.
+   - Météo en mode réel : sans prévisions d'Environnement Canada, on affiche « – » et « Météo indisponible », jamais de valeurs inventées. */
+(function(){
+const isEx=c=>c&&(/\(exemple\)/i.test(c.cond||'')||/exemple/i.test(c.condMaj||''));
+function cleanCentres(){try{let ch=0;(db.centres||[]).forEach(c=>{if(isEx(c)){c.etat='';c.damage='';c.ouvertes='';c.cond='';c.condMaj='';ch++}});if(ch&&typeof save==='function')save();return ch}catch(e){return 0}}
+window.fcCleanCentres=cleanCentres;
+render=(old=>function(){cleanCentres();return old.apply(this,arguments)})(render);
+const realOn=()=>!!(window.fcReal&&window.fcReal.on);
+const key=(la,lo)=>Number(la).toFixed(2)+','+Number(lo).toFixed(2);
+const NONE=()=>({t:'–',min:'–',max:'–',cond:'Météo indisponible',neige:'',vent:'',days:[],none:true});
+wxFor=(old=>function(c){const w=old(c);if(!realOn())return w;try{const S=window.fcWx&&window.fcWx.state;if(S&&c&&S.map&&S.map[key(c.lat,c.lon)]===w)return w}catch(e){}return NONE()})(wxFor);
+fart=(old=>function(t){if(typeof t!=='number'||!isFinite(t))return{c:'var(--line)',n:'–',k:'Fart selon la météo (indisponible)',g:'–',d:'Météo indisponible pour le moment.'};return old(t)})(fart);
+meteoV=(old=>function(){let h=old();try{if(realOn())h=h.replace(/<span class="pill neutral">Données d'exemple[^<]*<\/span>/,'<span class="pill neutral">Météo indisponible pour le moment</span>')}catch(e){}return h})(meteoV);
+try{if(realOn()&&!(window.fcWx&&window.fcWx.state&&window.fcWx.state.at)){WX.today={t:'–',min:'–',max:'–',cond:'Météo indisponible',neige:'',vent:''};WX.days=[]}}catch(e){}
+})();
 </script>
 </body></html>
