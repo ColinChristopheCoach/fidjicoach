@@ -4715,9 +4715,9 @@ const SUNI='<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="
 
 /* ---------- Horaires, éclairage, saison et règles par centre ---------- */
 const ctrDefaults=c=>{if(c.hOpen===undefined)c.hOpen='';if(c.hClose===undefined)c.hClose='';if(c.lit===undefined)c.lit=false;if(c.offerDay===undefined)c.offerDay=true;if(c.offerEve===undefined)c.offerEve=false;if(c.litUntil===undefined)c.litUntil='';
-  c.season=c.season||{status:'ouvert',from:'',to:'',closed:[]};c.season.closed=c.season.closed||[];c.rules=c.rules||{forms:{ind:true,duo:true,groupe:true},minNb:0,minDur:0};return c};
+  c.season=c.season||{status:'inconnu',from:'',to:'',closed:[]};c.season.closed=c.season.closed||[];c.rules=c.rules||{forms:{ind:true,duo:true,groupe:true},minNb:0,minDur:0};return c};
 function centreOpenOn(c,date){ctrDefaults(c);const S=c.season;if(S.status==='ferme')return false;if(S.from&&date<S.from)return false;if(S.to&&date>S.to)return false;return !S.closed.includes(date)}
-function seasonTxt(c){ctrDefaults(c);const S=c.season,td=today();if(S.status==='ferme')return ['Fermé pour la saison','bad'];if(S.from&&td<S.from)return ['Ouverture prévue le '+dfmt(S.from),'warn'];if(S.to&&td>S.to)return ['Fermé pour la saison','bad'];if(S.closed.includes(td))return ['Fermé aujourd\'hui','warn'];return ['Ouvert','ok']}
+function seasonTxt(c){ctrDefaults(c);const S=c.season,td=today();if(S.status==='ferme')return ['Fermé pour la saison','bad'];if(S.from&&td<S.from)return ['Ouverture prévue le '+dfmt(S.from),'warn'];if(S.to&&td>S.to)return ['Fermé pour la saison','bad'];if(S.closed.includes(td))return ['Fermé aujourd\'hui','warn'];if(S.status==='attente')return ['Pas encore ouvert','warn'];if(S.status==='inconnu'||!S.status)return ['À vérifier auprès du centre','neutral'];return ['Ouvert','ok']}
 function rulesTxt(c){ctrDefaults(c);const R=c.rules;const f=['ind','duo','groupe'].filter(k=>R.forms[k]!==false);const parts=[];
   if(f.length<3)parts.push(f.map(k=>FORM[k].toLowerCase()).join(', ')+' seulement');if(Number(R.minNb)>1)parts.push(R.minNb+' personnes minimum');if(Number(R.minDur)>0)parts.push(durLbl(Number(R.minDur))+' minimum');return parts.join(' · ')}
 function ruleErr(c,R){if(!c)return '';ctrDefaults(c);const X=c.rules;const nb=nbOf(R);
@@ -4746,7 +4746,7 @@ centreCard=function(c,full){ctrDefaults(c);let h=_cOld(c,full);const s=sunOf(c,t
 /* fiche du centre : nouveaux champs */
 MOD3.centre=(old=>function(u,m){const c=ctrDefaults(db.centres.find(x=>x.id===m.cid));let [inner,wide]=old(u,m);const S=c.season,R=c.rules;
   const blk=`<div class="panel fs" style="margin:0;border-top-color:var(--line)"><span class="eyebrow">Saison et horaires</span>
-    <div class="grid2"><label class="field"><span>Statut</span><select data-cs="status"><option value="ouvert" ${S.status!=='ferme'?'selected':''}>Ouvert (selon les dates)</option><option value="ferme" ${S.status==='ferme'?'selected':''}>Fermé pour la saison</option></select></label>
+    <div class="grid2"><label class="field"><span>Statut</span><select data-cs="status"><option value="inconnu" ${S.status==='inconnu'||!S.status?'selected':''}>À vérifier auprès du centre</option><option value="attente" ${S.status==='attente'?'selected':''}>Pas encore ouvert</option><option value="ouvert" ${S.status==='ouvert'?'selected':''}>Ouvert (selon les dates)</option><option value="ferme" ${S.status==='ferme'?'selected':''}>Fermé pour la saison</option></select></label>
     <label class="field"><span>Ouverture de la saison</span><input type="date" data-cs="from" value="${esc(S.from)}"></label><label class="field"><span>Fermeture de la saison</span><input type="date" data-cs="to" value="${esc(S.to)}"></label>
     <label class="field"><span>Ouvre à</span><input type="time" step="900" data-cx="hOpen" value="${esc(c.hOpen)}"></label><label class="field"><span>Ferme à</span><input type="time" step="900" data-cx="hClose" value="${esc(c.hClose)}"></label>
     <label class="field"><span>Pistes éclairées le soir</span><select data-cx="lit"><option value="0" ${!c.lit?'selected':''}>Non</option><option value="1" ${c.lit?'selected':''}>Oui</option></select></label>
@@ -5076,7 +5076,7 @@ document.addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.
 dayWindow=(old=>function(c,date){if(mod('soleil'))return old(c,date);ctrDefaults(c);const o=c.hOpen?toMin(c.hOpen):6*60,cl=c.hClose?toMin(c.hClose):21*60;return {start:o,end:cl,sun:null}})(dayWindow);
 centreOpenOn=(old=>function(c,date){return mod('saison')?old(c,date):true})(centreOpenOn);
 startChips=(old=>function(date,p){let h=old(date,p);if(!mod('soleil')){h=h.replace(/<div class="suninfo">[\s\S]*?<\/div>/,'').split(' '+MOON).join('')}return h})(startChips);
-seasonTxt=(old=>function(c){return mod('saison')?old(c):['Ouvert','ok']})(seasonTxt);
+seasonTxt=(old=>function(c){return old(c)})(seasonTxt);
 
 /* ---------- Disciplines dans la réservation et les fiches ---------- */
 const discsFor=R=>{const sp=R&&(ctype(R.type)||{}).sport;const all=sport().discs.filter(d=>d.n);if(sIds().length<2||!sp)return all;const f=all.filter(d=>!d.sp||d.sp===sp);return f.length?f:all};
@@ -24032,7 +24032,7 @@ document.head.insertAdjacentHTML('beforeend',`<style>
        recherche, « Tout cocher » (liste filtrée) et « Tout retirer » (avec confirmation). Dans la mise en place et la page Centres.
    D6. Calendrier : « + Compétition » dans la barre du calendrier et dans le jour touché (date déjà remplie), import Coupe Québec. */
 {
-const FC_BUILD='2026-12-21-v7.23';                 /* à changer à chaque nouvelle version, avec le fichier version.txt */
+const FC_BUILD='2026-12-21-v7.24';                 /* à changer à chaque nouvelle version, avec le fichier version.txt */
 const FC_BUILD_LBL='21 nov. 2026 · Factures : prix après rabais, export comptable mensuel, factures reçues à valider, logo selon l\'émetteur · Paiements réels v2 (rabais personnels (location gratuite avec carte enregistrée sans frais, part d\'un partenaire, ventes de FidjiCoach : abonnement direct, Athlète Plus, forfaits Solo et Pro); réglage « Web et application », sortie ajoutée à la main, lieu par défaut « Sans lieu précis »; pas de disponibilités en double, prévision du jour du cours, test Ruffier réparé; météo Environnement et Changement climatique Canada, Météo et Centres dans le menu, club retiré de cet appareil à la déconnexion; pied de page FidjiCoach, prix en dollars canadiens, frais estimés 3,1 % + 0,30 $, remboursement complet = cours annulé, paiements désactivés dans la démo, mention CAD sur les factures)';
 window.FC_BUILD=FC_BUILD;
 const C8={newer:null,told:false,hiddenAt:0,sw:null,busy:false};
