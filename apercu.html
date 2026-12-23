@@ -22609,7 +22609,7 @@ const nAny=id=>(db.notifs||[]).find(x=>x.id===id)||(db.cnotifs||[]).find(x=>x.id
 function nTarget(n){if(!n||!R.on)return null;const k=String(n.kind||''),t=String(n.text||'');
   const b=n.booking?db.bookings.find(x=>x.real&&x.sid===n.booking):null;const ref=(b&&b.ref)||(t.match(/\bCC-[A-Z0-9]{3,}\b/)||[])[0]||null;
   if(n.conv||k==='Message')return {t:'msg',c:n.conv||null};
-  if(R.role==='admin'){if(k==='Abonnement')return {t:'nav',s:'abos'};if(k==='Plateforme')return {t:'nav',s:'fcpay'};return n.booking||ref?{t:'book',ref}:null}
+  if(R.role==='admin'){if(k==='Abonnement')return {t:'nav',s:'abos'};if(k==='Plateforme')return {t:'nav',s:'fcpay'};if(k==='Nouveau client')return {t:'nav',s:'clients'};return n.booking||ref?{t:'book',ref}:null}
   if(k==='Document'||k==='Plan d\'entraînement')return {t:'p',p:'docs'};if(k==='Programme')return {t:'p',p:'muscu'};if(k==='Étirements')return {t:'p',p:'stretch'};if(k==='Abonnement')return {t:'p',p:'abo'};
   return n.booking||ref||/frais de location/i.test(t)?{t:'book',ref:/frais de location/i.test(t)?null:ref}:null}
 const NLBL={msg:'Lire le message',nav:'Ouvrir',p:'Ouvrir'};
@@ -28533,6 +28533,7 @@ try{if(realOn()&&!(window.fcWx&&window.fcWx.state&&window.fcWx.state.at)){WX.tod
 <script>
 /* ================= v7.28 (23 déc. 2026) : infolettre réelle (Resend) =================
    - Clients › Infolettre : essai à soi-même, envoi réel à tous les abonnés (base : newsletter_send), historique, adresse postale et adresse de réponse.
+   - Alertes et réglages : case pour couper le courriel « Nouveau client » (settings.fcMail.client, lue par la base). L'avis « Nouveau client » ouvre la page Clients (nTarget).
    - fidjicoach.ca/?infolettre_off=<jeton> : page de désabonnement, sans connexion (base : newsletter_off). */
 (function(){
 const R=window.fcReal;if(!R)return;
@@ -28588,6 +28589,13 @@ Object.assign(A,{nl28Test(){send(true)},nl28Retry(){NL.err='';render()},
 document.addEventListener('submit',async e=>{const f=e.target;if(!f||(f.id!=='nl28Form'&&f.id!=='nl28Set'))return;e.preventDefault();
   if(f.id==='nl28Form'){if(NL.s&&NL.s.postal)send(false);return}
   try{await rpc('newsletter_settings_set',{p_coach:R.coachId,p_postal:f.postal.value,p_reply:f.reply.value});await load();NL.open=false;if(document.activeElement)document.activeElement.blur();flash('Coordonnées enregistrées')}catch(x){flash(msg(x))}});
+
+/* ---------- Alertes et réglages : courriel « Nouveau client » ---------- */
+notifPage=(old=>function(){const h=old();if(!isCoach())return h;
+  const p=`<section class="panel" id="nl28Mail" style="margin-bottom:18px"><span class="eyebrow">Courriels</span><h3>Nouveaux clients</h3><label class="cat"><input type="checkbox" data-nl28mail ${((db.settings||{}).fcMail||{}).client===false?'':'checked'}> Recevoir un courriel quand un nouveau client crée son compte</label><p class="muted small" style="margin:6px 0 0">Sans le courriel, l'avis reste dans la cloche et sur vos appareils.</p></section>`;
+  return p+h})(notifPage);
+document.addEventListener('change',e=>{const t=e.target;if(!t||!t.dataset||!('nl28mail' in t.dataset))return;db.settings=db.settings||{};db.settings.fcMail=db.settings.fcMail||{};db.settings.fcMail.client=!!t.checked;save();
+  flash(t.checked?'Vous recevrez un courriel pour chaque nouveau client.':'Plus de courriel pour les nouveaux clients (la cloche reste).')});
 
 /* ---------- Page de désabonnement ---------- */
 let tok=null;try{const q=new URLSearchParams(location.search);tok=q.get('infolettre_off');if(tok!=null){q.delete('infolettre_off');history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:'')+location.hash)}}catch(e){}
