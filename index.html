@@ -9261,7 +9261,7 @@ AGROUPS=(old=>function(){const G=old();const last=G[G.length-1];if(last&&!G.some
 
 
 /* ================= Forfaits v3 : essai gratuit, tableau comparatif, options et services à la carte ================= */
-(function migrPlans3(){if(!db.subPlans||db.settings.plansV3)return;const N=NEWPLANS();const byId=Object.fromEntries(db.subPlans.map(p=>[p.id,p]));N.forEach(n=>{const o=byId[n.id];if(o)Object.assign(o,n);else db.subPlans.push(n)});db.subPlans.sort((a,b)=>(a.tier||5)-(b.tier||5));db.svc=db.svc||SVC0();db.settings.plansV3=1;save()})();
+(function migrPlans3(){if(!db.subPlans||db.settings.plansV3)return;const N=NEWPLANS();const byId=Object.fromEntries(db.subPlans.map(p=>[p.id,p]));N.forEach(n=>{const o=byId[n.id];if(o)Object.assign(o,n);else db.subPlans.push(n)});db.subPlans.sort((a,b)=>(a.tier||5)-(b.tier||5));db.svc=(db.svc||SVC0()).filter(x=>!(x&&(x.grant==='dfa'||/lactate/i.test(x.n||''))))/* v7.35 : test de seuils (ceinture Polar) et test lactate retirés des services ponctuels : non offerts */;db.settings.plansV3=1;save()})();
 if(!db.svc)db.svc=SVC0();
 delete INCL.video;delete INCL.elite;INCL.gps='Sorties GPS, zones et charge';
 const tierPlans=()=>(db.subPlans||[]).filter(p=>(p.tier||5)<9).sort((a,b)=>(a.tier||5)-(b.tier||5));
@@ -24057,7 +24057,7 @@ document.head.insertAdjacentHTML('beforeend',`<style>
        recherche, « Tout cocher » (liste filtrée) et « Tout retirer » (avec confirmation). Dans la mise en place et la page Centres.
    D6. Calendrier : « + Compétition » dans la barre du calendrier et dans le jour touché (date déjà remplie), import Coupe Québec. */
 {
-const FC_BUILD='2026-12-23-v7.34';                 /* à changer à chaque nouvelle version, avec le fichier version.txt */
+const FC_BUILD='2026-12-23-v7.35';                 /* à changer à chaque nouvelle version, avec le fichier version.txt */
 const FC_BUILD_LBL='21 nov. 2026 · Factures : prix après rabais, export comptable mensuel, factures reçues à valider, logo selon l\'émetteur · Paiements réels v2 (rabais personnels (location gratuite avec carte enregistrée sans frais, part d\'un partenaire, ventes de FidjiCoach : abonnement direct, Athlète Plus, forfaits Solo et Pro); réglage « Web et application », sortie ajoutée à la main, lieu par défaut « Sans lieu précis »; pas de disponibilités en double, prévision du jour du cours, test Ruffier réparé; météo Environnement et Changement climatique Canada, Météo et Centres dans le menu, club retiré de cet appareil à la déconnexion; pied de page FidjiCoach, prix en dollars canadiens, frais estimés 3,1 % + 0,30 $, remboursement complet = cours annulé, paiements désactivés dans la démo, mention CAD sur les factures)';
 window.FC_BUILD=FC_BUILD;
 const C8={newer:null,told:false,hiddenAt:0,sw:null,busy:false};
