@@ -4819,13 +4819,14 @@ MOD3.fb=function(u,m){const b=B(m.bid),s=b.sessions.find(x=>x.id===m.sid);const 
     <label class="field"><span>Ce que vous avez le plus aimé</span><textarea id="fbLike" rows="2" data-notr="1">${esc(F.like||'')}</textarea></label>
     <label class="field"><span>Ce qui pourrait être amélioré (cours ou plateforme)</span><textarea id="fbBetter" rows="2" data-notr="1">${esc(F.better||'')}</textarea></label>
     <label class="check2"><input type="checkbox" id="fbAnon" ${F.anon?'checked':''}> <span>Envoyer mon avis de façon anonyme</span></label>
-    <div class="actions"><button class="btn btn-accent" data-a="fbSend">Envoyer</button><button class="btn btn-plain" data-a="close">Plus tard</button></div>`,true]};
+    <div class="actions"><button class="btn btn-accent" data-a="avisSend">Envoyer</button><button class="btn btn-plain" data-a="close">Plus tard</button></div>`,true]};
 const fbKeep=()=>{const g=id=>document.getElementById(id);if(g('fbLike'))st.fb.like=g('fbLike').value;if(g('fbBetter'))st.fb.better=g('fbBetter').value;if(g('fbAnon'))st.fb.anon=g('fbAnon').checked};
 Object.assign(A,{
   fbOpen(d){st.fb={};st.modal={kind:'fb',bid:d.b,sid:d.s};render()},
   fbStar(d){fbKeep();st.fb[d.k]=Number(d.v);render()},fbNps(d){fbKeep();st.fb.nps=Number(d.v);render()},
   fbSkip(d){const u=me();u.fbSkip=[...(u.fbSkip||[]),d.s];save();render();flash('D\'accord, pas de problème')},
-  fbSend(){fbKeep();const F=st.fb,m=st.modal,u=me();if(!FBQ.some(([k])=>F[k])&&F.nps==null&&!String(F.like||'').trim()&&!String(F.better||'').trim()){flash('Répondez à au moins une question, ou touchez « Plus tard »');return}
+  /* v7.33 : « avisSend » (et non « fbSend ») : l'action « fbSend » des suggestions à FidjiCoach, définie plus bas, la remplaçait et l'avis ne partait jamais */
+  avisSend(){fbKeep();const F=st.fb,m=st.modal,u=me();if(!FBQ.some(([k])=>F[k])&&F.nps==null&&!String(F.like||'').trim()&&!String(F.better||'').trim()){flash('Répondez à au moins une question, ou touchez « Plus tard »');return}
     (db.feedback=db.feedback||[]).unshift({id:'fb'+uid(),bid:m.bid,sid:m.sid,userId:u.id,anon:!!F.anon,at:nowStr(),...Object.fromEntries(FBQ.map(([k])=>[k,F[k]||null])),nps:F.nps??null,like:String(F.like||'').trim(),better:String(F.better||'').trim()});
     notify('Message','Nouvel avis '+(F.anon?'anonyme':'de '+name(u))+' sur un cours'+(F.global?' : '+F.global+'/5':'')+'.');save();st.modal=null;st.fb=null;render();flash('Merci pour votre avis!')}});
 ASEC.avis={l:'Avis des clients',i:'trophy',f:()=>avisV()};
