@@ -2018,7 +2018,7 @@ function adminClients(){
   if(st.client){const u=userById(st.client);if(u)return adminClient(u)}
   const cl=db.users.filter(u=>u.role==='client');
   const nl=[...db.users.filter(u=>u.role==='client'&&u.newsletter).map(u=>u.email),...(db.newsletter||[]).map(x=>x.email)];
-  return `<div class="panel" style="margin-bottom:14px"><div class="row" style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center"><span><span class="eyebrow">Infolettre</span><br><b>${nl.length} abonné${nl.length>1?'s':''}</b></span><div class="copy" style="flex:1;max-width:460px"><input id="nlList" type="text" readonly value="${esc(nl.join(', '))}"><button class="btn btn-sm btn-plain" data-a="copy" data-src="nlList">Copier les adresses</button></div></div><p class="muted small" style="margin-top:6px">Dans la vraie version, l'envoi passe par un service d'infolettre (ex. Mailchimp ou Brevo) avec lien de désabonnement automatique.</p></div>
+  return `<div class="panel" style="margin-bottom:14px"><div class="row" style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center"><span><span class="eyebrow">Infolettre</span><br><b>${nl.length} abonné${nl.length>1?'s':''}</b></span><div class="copy" style="flex:1;max-width:460px"><input id="nlList" type="text" readonly value="${esc(nl.join(', '))}"><button class="btn btn-sm btn-plain" data-a="copy" data-src="nlList">Copier les adresses</button></div></div><p class="muted small" style="margin-top:6px">Pour écrire à tous vos abonnés : Clients › Infolettre.</p></div>
   <div class="list">${cl.map(u=>{const n=db.bookings.filter(b=>b.parts.some(p=>p.userId===u.id)).length;const f=u.fiche||{};
     return `<button class="clientrow" data-a="openClient" data-u="${u.id}"><span style="display:flex;gap:12px;align-items:center">${avatar(u)}<span><b>${esc(name(u))}</b><small>${u.guardian?'Famille de '+esc(name(userById(u.guardian)))+' · ':''}${esc([f.niveau,f.technique,f.ville].filter(Boolean).join(' · ')||'Fiche à compléter')}</small></span></span><span class="muted small">${n} réservation${n>1?'s':''} ›</span></button>`}).join('')||'<div class="empty">Aucun client inscrit.</div>'}</div>`;
 }
@@ -24051,7 +24051,7 @@ document.head.insertAdjacentHTML('beforeend',`<style>
        recherche, « Tout cocher » (liste filtrée) et « Tout retirer » (avec confirmation). Dans la mise en place et la page Centres.
    D6. Calendrier : « + Compétition » dans la barre du calendrier et dans le jour touché (date déjà remplie), import Coupe Québec. */
 {
-const FC_BUILD='2026-12-23-v7.27';                 /* à changer à chaque nouvelle version, avec le fichier version.txt */
+const FC_BUILD='2026-12-23-v7.28';                 /* à changer à chaque nouvelle version, avec le fichier version.txt */
 const FC_BUILD_LBL='21 nov. 2026 · Factures : prix après rabais, export comptable mensuel, factures reçues à valider, logo selon l\'émetteur · Paiements réels v2 (rabais personnels (location gratuite avec carte enregistrée sans frais, part d\'un partenaire, ventes de FidjiCoach : abonnement direct, Athlète Plus, forfaits Solo et Pro); réglage « Web et application », sortie ajoutée à la main, lieu par défaut « Sans lieu précis »; pas de disponibilités en double, prévision du jour du cours, test Ruffier réparé; météo Environnement et Changement climatique Canada, Météo et Centres dans le menu, club retiré de cet appareil à la déconnexion; pied de page FidjiCoach, prix en dollars canadiens, frais estimés 3,1 % + 0,30 $, remboursement complet = cours annulé, paiements désactivés dans la démo, mention CAD sur les factures)';
 window.FC_BUILD=FC_BUILD;
 const C8={newer:null,told:false,hiddenAt:0,sw:null,busy:false};
@@ -28528,6 +28528,85 @@ wxFor=(old=>function(c){const w=old(c);if(!realOn())return w;try{const S=window.
 fart=(old=>function(t){if(typeof t!=='number'||!isFinite(t))return{c:'var(--line)',n:'–',k:'Fart selon la météo (indisponible)',g:'–',d:'Météo indisponible pour le moment.'};return old(t)})(fart);
 meteoV=(old=>function(){let h=old();try{if(realOn())h=h.replace(/<span class="pill neutral">Données d'exemple[^<]*<\/span>/,'<span class="pill neutral">Météo indisponible pour le moment</span>')}catch(e){}return h})(meteoV);
 try{if(realOn()&&!(window.fcWx&&window.fcWx.state&&window.fcWx.state.at)){WX.today={t:'–',min:'–',max:'–',cond:'Météo indisponible',neige:'',vent:''};WX.days=[]}}catch(e){}
+})();
+</script>
+<script>
+/* ================= v7.28 (23 déc. 2026) : infolettre réelle (Resend) =================
+   - Clients › Infolettre : essai à soi-même, envoi réel à tous les abonnés (base : newsletter_send), historique, adresse postale et adresse de réponse.
+   - fidjicoach.ca/?infolettre_off=<jeton> : page de désabonnement, sans connexion (base : newsletter_off). */
+(function(){
+const R=window.fcReal;if(!R)return;
+const NL={s:null,busy:false,err:'',d:{subject:'',body:''},open:false,t:null};
+const isCoach=()=>R.on&&R.role==='admin'&&!!R.coachId;
+const e_=x=>esc(String(x==null?'':x));
+const msg=x=>{const m=String((x&&x.message)||x||'');return /Failed to fetch|NetworkError|Load failed/i.test(m)?'Connexion impossible. Vérifiez votre réseau et réessayez.':m};
+const rpc=async(f,a)=>{const {data,error}=await R.sb.rpc(f,a);if(error)throw error;return data};
+const pl=(n,w)=>n+' '+w+(n>1?'s':'');
+let cid=null;
+async function load(){const c=R.coachId;try{const s=await rpc('newsletter_state',{p_coach:c});if(c!==R.coachId)return;NL.s=s;NL.err=''}catch(x){NL.s=null;NL.err=msg(x)||'Erreur'}}
+/* ne redessine pas pendant que l'entraîneur écrit */
+const paint=()=>{if(!isCoach()||curSec()!=='nl')return;const a=document.activeElement;if(a&&a.closest&&a.closest('#nl28Form,#nl28Set'))return;render()};
+function follow(){clearTimeout(NL.t);let n=0;const go=async()=>{if(!isCoach())return;await load();paint();if(++n<6&&NL.s&&(NL.s.list||[]).some(x=>x.waiting>0))NL.t=setTimeout(go,4000)};NL.t=setTimeout(go,2500)}
+const when=t=>{const d=new Date(t);return isNaN(d)?'':d.toLocaleString('fr-CA',{timeZone:'America/Toronto',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})};
+function stat(x){if(x.waiting>0)return [x.sent+' sur '+x.total+' envoyés','warn'];if(x.failed>0)return [x.sent+' envoyé'+(x.sent>1?'s':'')+' · '+x.failed+' refusé'+(x.failed>1?'s':''),'bad'];return [pl(x.sent,'envoyé'),'ok']}
+function formV(){const s=NL.s;
+  if(!s)return NL.err?`<section class="panel" style="margin-bottom:18px"><p class="alert">Infolettre indisponible : ${e_(NL.err)}</p><button class="btn btn-sm btn-plain" data-a="nl28Retry">Réessayer</button></section>`:'<section class="panel" style="margin-bottom:18px"><p class="muted small">Chargement…</p></section>';
+  const n=Number(s.subs)||0,room=Number(s.room)||0;
+  const block=s.demo?'Envoi désactivé dans la démo.':!s.postal?'Avant le premier envoi, ajoutez votre adresse postale ci-dessous : la loi canadienne l\'exige dans chaque infolettre. Une case postale convient. L\'essai fonctionne déjà.':n?'':'Vous n\'avez aucun abonné pour l\'instant.';
+  const setOpen=NL.open||!s.postal;
+  return `<section class="panel" style="margin-bottom:18px"><form id="nl28Form" class="fs" novalidate><span class="eyebrow">Infolettre</span><h3>Écrire à mes abonnés (${n})</h3>
+   <label class="field"><span>Objet</span><input type="text" name="subject" maxlength="150" value="${e_(NL.d.subject)}" placeholder="Ex. : Ouverture des pistes"></label>
+   <label class="field"><span>Message</span><textarea name="body" rows="9" maxlength="20000" placeholder="Bonjour {prénom},">${e_(NL.d.body)}</textarea></label>
+   <p class="muted small">Laissez une ligne vide entre les paragraphes. {prénom} est remplacé par le prénom de l'abonné. Votre logo, vos coordonnées et le lien de désabonnement s'ajoutent tout seuls.</p>
+   ${block?`<p class="small" style="margin:0"><b>${e_(block)}</b></p>`:n>room?`<p class="small" style="margin:0">Il reste ${pl(room,'envoi')} pour aujourd'hui. Les autres abonnés recevront l'infolettre dans les prochains jours, automatiquement.</p>`:''}
+   <div class="actions"><button type="button" class="btn btn-sm btn-plain" data-a="nl28Test" ${s.demo?'disabled':''}>M'envoyer un essai</button><button type="submit" class="btn btn-sm btn-accent" ${block?'disabled':''}>Envoyer à ${pl(n,'abonné')}</button></div></form></section>
+   <section class="panel" style="margin-bottom:18px"><details ${setOpen?'open':''} id="nl28Det"><summary style="cursor:pointer;font-weight:700">Coordonnées au bas de l'infolettre</summary>
+   <form id="nl28Set" class="fs" style="margin-top:12px" novalidate><label class="field"><span>Adresse postale (visible par vos abonnés)</span><input type="text" name="postal" maxlength="200" autocomplete="off" value="${e_(s.postal||'')}" placeholder="Ex. : C.P. 123, Québec (Québec) G1A 1A1"></label>
+   <label class="field"><span>Adresse de réponse</span><input type="email" name="reply" autocomplete="off" value="${e_(s.reply_to||'')}" placeholder="${e_(s.reply_default||'')}"></label>
+   <div class="actions"><button type="submit" class="btn btn-sm btn-plain">Enregistrer</button></div></form></details></section>
+   ${(s.list||[]).length?`<section class="panel" style="margin-bottom:18px"><h3>Envois</h3><div class="list" style="gap:6px;margin-top:8px">${s.list.map(x=>{const t=stat(x);return `<div class="invrow"><span><b>${x.test?'Essai · ':''}${e_(x.subject)}</b><br><small>${e_(when(x.at))}</small></span><span style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end"><span class="pill ${t[1]}">${e_(t[0])}</span><button type="button" class="linkbtn" data-a="nl28Use" data-id="${e_(x.id)}">Reprendre le texte</button></span></div>`}).join('')}</div></section>`:''}`}
+nlPage=(old=>function(){let h=old();if(!isCoach())return h;
+  if(cid!==R.coachId){cid=R.coachId;NL.s=null;NL.err='';NL.d={subject:'',body:''};NL.open=false}
+  if(!NL.s&&!NL.err&&!NL.busy){NL.busy=true;load().finally(()=>{NL.busy=false;paint()})}
+  h=h.replace(/<form id="nlSendForm"[\s\S]*?<\/form>/,()=>formV());
+  /* la liste « En ligne » suffit : on retire la vieille liste gardée sur l'appareil */
+  const i=h.indexOf('<h3 class="sech">Abonnés</h3>');if(i>=0)h=h.slice(0,i);
+  return h.replace(/Copiez les adresses dans votre outil d'envoi : /,'')})(nlPage);
+document.addEventListener('input',e=>{const f=e.target&&e.target.form;if(!f||f.id!=='nl28Form')return;NL.d[e.target.name]=e.target.value});
+document.addEventListener('toggle',e=>{if(e.target&&e.target.id==='nl28Det')NL.open=e.target.open},true);
+const preview=/apercu/.test(location.pathname);
+async function send(test){if(NL.sending)return;const d=NL.d;if(!d.subject.trim()||!d.body.trim()){flash('Écrivez l\'objet et le message');return}
+  const n=NL.s?Number(NL.s.subs)||0:0;
+  if(!test&&!confirm('Envoyer « '+d.subject.trim()+' » à '+pl(n,'abonné')+'? Un envoi ne peut pas être annulé.'))return;
+  NL.sending=true;
+  try{const r=await rpc('newsletter_send',{p_coach:R.coachId,p_subject:d.subject,p_body:d.body,p_test:test,p_preview:preview});
+    if(!test)NL.d={subject:'',body:''};await load();if(document.activeElement)document.activeElement.blur();
+    flash(test?'Essai envoyé à '+((NL.s&&NL.s.me)||'votre courriel'):'Infolettre en cours d\'envoi à '+pl(Number(r.total)||0,'abonné'));follow()}
+  catch(x){flash(msg(x))}finally{NL.sending=false}}
+Object.assign(A,{nl28Test(){send(true)},nl28Retry(){NL.err='';render()},
+  nl28Use(d){const x=((NL.s&&NL.s.list)||[]).find(y=>y.id===d.id);if(!x)return;if((NL.d.subject.trim()||NL.d.body.trim())&&!confirm('Remplacer le texte en cours?'))return;NL.d={subject:x.subject,body:x.body};render();window.scrollTo(0,0)}});
+document.addEventListener('submit',async e=>{const f=e.target;if(!f||(f.id!=='nl28Form'&&f.id!=='nl28Set'))return;e.preventDefault();
+  if(f.id==='nl28Form'){if(NL.s&&NL.s.postal)send(false);return}
+  try{await rpc('newsletter_settings_set',{p_coach:R.coachId,p_postal:f.postal.value,p_reply:f.reply.value});await load();NL.open=false;if(document.activeElement)document.activeElement.blur();flash('Coordonnées enregistrées')}catch(x){flash(msg(x))}});
+
+/* ---------- Page de désabonnement ---------- */
+let tok=null;try{const q=new URLSearchParams(location.search);tok=q.get('infolettre_off');if(tok!=null){q.delete('infolettre_off');history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:'')+location.hash)}}catch(e){}
+if(tok!=null){
+  const ov=document.createElement('div');ov.id='nl28Off';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');ov.setAttribute('aria-labelledby','nl28T');
+  ov.style.cssText='position:fixed;inset:0;z-index:2147483000;background:#eef4fb;color:#13325b;display:flex;align-items:center;justify-content:center;padding:20px;overflow:auto;font-family:inherit';
+  const B='border:0;border-radius:10px;padding:13px 20px;font:inherit;font-weight:700;cursor:pointer;';
+  const box=(t,p,b)=>{ov.innerHTML=`<div style="background:#fff;border-radius:16px;padding:28px;max-width:440px;width:100%;box-shadow:0 10px 40px rgba(19,50,91,.15)"><img src="/fidjicoach-logo.png" alt="FidjiCoach" style="height:34px;width:auto;margin:0 0 18px;display:block"><h2 id="nl28T" style="margin:0 0 10px;font-size:24px;color:#13325b">${t}</h2><p style="margin:0 0 20px;color:#44546a">${p}</p><div style="display:flex;gap:10px;flex-wrap:wrap">${b}</div></div>`;const f=ov.querySelector('button');if(f)f.focus()};
+  const close=`<button type="button" data-x="close" style="${B}background:#e3e8ef;color:#13325b">Aller sur FidjiCoach</button>`;
+  const bad=()=>box('Ce lien n\'est plus valide','Pour vous désabonner, répondez à l\'infolettre ou écrivez à support@fidjicoach.ca.<br><small>This link is no longer valid. Email support@fidjicoach.ca to unsubscribe.</small>',close);
+  if(tok==='essai')box('Ceci était un essai','Dans la vraie infolettre, ce lien permet à l\'abonné de se désabonner.',close);
+  else if(!/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(tok))bad();
+  else box('Vous désabonner?','Vous ne recevrez plus cette infolettre. Vos confirmations de cours et vos reçus ne changent pas.<br><small>You will stop receiving this newsletter.</small>',`<button type="button" data-x="off" style="${B}background:#c8102e;color:#fff">Me désabonner</button>${close}`);
+  ov.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.x==='close'){ov.remove();return}
+    b.disabled=true;b.textContent='Un instant…';
+    try{const {data,error}=await R.sb.rpc('newsletter_off',{p_token:tok});if(error)throw error;box('C\'est fait','Vous êtes désabonné de l\'infolettre'+(data&&data.coach?' de '+e_(data.coach):'')+'.<br><small>You are unsubscribed.</small>',close)}
+    catch(x){if(/non valide/i.test(x&&x.message||''))bad();else{b.disabled=false;b.textContent='Réessayer'}}});
+  document.body.appendChild(ov);const f=ov.querySelector('button');if(f)f.focus();
+}
 })();
 </script>
 </body></html>
