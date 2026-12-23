@@ -1776,7 +1776,7 @@ function bookV(u){
     <div class="step"><span class="lbl">${st.pk.max>1?'Dates (jusqu\'à '+st.pk.max+')':'Date et heure'} <span style="color:var(--accent)">*</span></span>
       ${st.pk.max>1?`<p class="muted small">Choisissez vos dates maintenant, ou seulement quelques-unes : les cours non planifiés restent en crédit et vous les planifiez plus tard depuis « Mes réservations ».</p>`:''}
       ${selectedV(R.sel)}${calV()}
-      ${st.pk.max>1&&R.sel.length?`<p class="muted small">${left>0?left+' cours resteront en crédit.':'Toutes les dates sont choisies.'}</p>`:''}</div>
+      ${st.pk.max>1&&R.sel.length?`<p class="muted small">${left>0?left+(left>1?' cours resteront':' cours restera')+' en crédit.':'Toutes les dates sont choisies.'}</p>`:''}</div>
     <div class="step"><label for="rLieu">Centre de ski de fond <span style="color:var(--accent)">*</span></label>
       <select id="rLieu" data-r="lieu" required><option value="">Choisir sur la carte ou dans la liste</option>${db.centres.filter(c=>c.ok).map(c=>`<option ${R.lieu===c.name?'selected':''}>${esc(c.name)}</option>`).join('')}</select>
       ${mapV('R',(db.centres.find(c=>c.name===R.lieu)||{}).id)}
@@ -2522,7 +2522,7 @@ function bookV(u){
   else if(s===2){const left=st.pk.max-R.sel.length;main=`
     <div class="step"><span class="lbl">${st.pk.max>1?'Dates (jusqu\'à '+st.pk.max+')':'Date et heure'} <span class="req">*</span></span>
       ${st.pk.max>1?`<p class="muted small">Choisissez vos dates maintenant ou seulement quelques-unes : les cours non planifiés restent en crédit.</p>`:''}
-      ${selectedV(R.sel)}${calV()}${st.pk.max>1&&R.sel.length?`<p class="muted small">${left>0?left+' cours resteront en crédit.':'Toutes les dates sont choisies.'}</p>`:''}</div>`}
+      ${selectedV(R.sel)}${calV()}${st.pk.max>1&&R.sel.length?`<p class="muted small">${left>0?left+(left>1?' cours resteront':' cours restera')+' en crédit.':'Toutes les dates sont choisies.'}</p>`:''}</div>`}
   else if(s===3){const c=db.centres.find(x=>x.name===R.lieu);main=`
     <div class="step"><label for="rLieu">Centre de ski de fond <span class="req">*</span></label>
       <select id="rLieu" data-r="lieu"><option value="">Choisir sur la carte ou dans la liste</option>${db.centres.filter(x=>x.ok).map(x=>`<option ${R.lieu===x.name?'selected':''}>${esc(x.name)}</option>`).join('')}</select>
@@ -3175,7 +3175,7 @@ bookV=function(u){
   else if(s===4){const left=st.pk.max-R.sel.length;main=`
     <div class="step"><span class="lbl">${st.pk.max>1?'Dates (jusqu\'à '+st.pk.max+')':'Date et heure'} <span class="req">*</span></span>
       ${st.pk.max>1?`<p class="muted small">Choisissez vos dates maintenant ou seulement quelques-unes : les cours non planifiés restent en crédit.</p>`:''}
-      ${selectedV(R.sel)}${calV()}${st.pk.max>1&&R.sel.length?`<p class="muted small">${left>0?left+' cours resteront en crédit.':'Toutes les dates sont choisies.'}</p>`:''}</div>`}
+      ${selectedV(R.sel)}${calV()}${st.pk.max>1&&R.sel.length?`<p class="muted small">${left>0?left+(left>1?' cours resteront':' cours restera')+' en crédit.':'Toutes les dates sont choisies.'}</p>`:''}</div>`}
   else if(s===5)main=`<div class="step"><span class="lbl">Besoin d'équipement? <span class="req">*</span></span><div class="seg"><button class="${R.wantRent===false?'on':''}" data-a="wantRent" data-v="0">Non, nous avons notre équipement</button><button class="${R.wantRent===true?'on':''}" data-a="wantRent" data-v="1">Oui, louer de l'équipement<small>Skis, bottes, bâtons</small></button></div></div>${R.wantRent?rentBlock(R,u):''}`;
   else main=`${recapV(R,u,q)}
     ${firstBuy?`<div class="step"><div class="field"><span>Code de parrainage (facultatif)</span><div class="refbox"><input id="rRef" type="text" data-r="ref" value="${esc(R.ref)}" placeholder="Ex. : Q7MK2XD94R" maxlength="16" autocomplete="off"><button class="btn btn-sm btn-plain" data-a="applyRef">Appliquer</button></div>${R.refMsg?`<span class="${R.refOk?'ok-t':'err'}">${esc(R.refMsg)}</span>`:''}</div></div>`:''}
@@ -3845,7 +3845,7 @@ scanPanel=function(){const f=st.scanCode?findUnit(st.scanCode):null;let res='';
         <div class="grid2" style="margin-top:10px"><label class="field"><span>État</span><select data-unit="etat">${ETATS_U.map(e=>`<option ${u.etat===e?'selected':''}>${e}</option>`).join('')}</select></label><label class="field"><span>Note</span><input type="text" data-unit="note" value="${esc(u.note)}" placeholder="Ex. : semelle à refaire"></label><label class="field"><span>Lieu d'entreposage</span><input type="text" data-unit="lieu" value="${esc(u.lieu||'')}" placeholder="Ex. : Sac 3, Boîte 12" maxlength="40"></label></div>
         <div class="actions" style="margin-top:8px"><label class="btn btn-sm btn-plain" for="unitPhoto">${u.photo?'Changer la photo':'Prendre une photo'}</label><input id="unitPhoto" type="file" accept="image/*" capture="environment" hidden>${u.photo?'<button class="btn btn-sm btn-plain" data-a="unitPhotoX">Retirer la photo</button>':''}<button class="btn btn-sm btn-plain" data-a="itemEdit" data-i="${i.id}">Modifier le modèle et les prix</button></div></details></article>`}
   return `<div class="panel scanbox" style="border-top-color:var(--line)"><span class="eyebrow">Avant chaque remise</span><h3>Scanner ${(db.settings.codeSym||'qr')==='bar'?'le code-barres':'le code QR'}</h3>
-    <p class="muted small">Dans l'application, ce bouton ouvre la caméra. Le scan confirme la bonne personne, la date de retour, et met l'article en « Distribué ». Dans la démo, entrez le code ou choisissez-le.</p>
+    <p class="muted small">Dans l'application, ce bouton ouvre la caméra. Le scan confirme la bonne personne, la date de retour, et met l'article en « Distribué ». Sur le web, entrez le code ou choisissez-le.</p>
     <form id="scanForm" class="refbox" novalidate style="margin-top:8px"><input id="scanIn" type="text" placeholder="Ex. : SKI-CL-ROS-185-G-001" autocomplete="off" value="${esc(st.scanCode||'')}"><button class="btn btn-accent" type="submit">Rechercher</button></form>
     <label class="field" style="margin-top:8px"><span>Simuler un scan</span><select id="scanSim" data-scan="1"><option value="">Choisir une étiquette</option>${db.inventory.map(i=>`<optgroup label="${esc(itemLabel(i))}">${(i.units||[]).flatMap(u=>pieceCodes(i,u).map(c=>`<option value="${c}" ${st.scanCode===c?'selected':''}>${c} · ${unitStatus(i,u)[0]}</option>`)).join('')}</optgroup>`).join('')}</select></label></div>${res}`};
 function giveUnit(r,l,u,due){l.dist=nowStr();l.due=due;u.out={kind:'r',id:r.id,rid:r.id,lineId:l.id,since:nowStr(),due}}
@@ -6293,7 +6293,7 @@ function findWindow(b){const now=new Date();for(const s of b.sessions||[]){const
 const nextSess=b=>(b.sessions||[]).filter(s=>s.date>=today()).sort((x,y)=>(x.date+x.start).localeCompare(y.date+y.start))[0];
 bookingCard=(old=>function(b,u,admin){let h=old(b,u,admin);if(b.cancelled)return h;const live=findWindow(b);const s=live||nextSess(b);if(!s)return h;const c=ctrByName(b.lieu);if(c&&c.kind==='enligne')return h;
   const who=admin?(b.parts.length>1?'mon groupe':'mon client'):'mon entraîneur';
-  const row=`<dt>Le jour du cours</dt><dd><button class="btn btn-sm ${live?'btn-accent':'btn-plain'}" data-a="findOpen" data-b="${b.id}" data-s="${s.id}">📍 Trouver ${who}</button><br><span class="muted small">${live?'Disponible maintenant':'Disponible 45 min avant le cours (démo : essayez-le maintenant)'}</span></dd>`;
+  const row=`<dt>Le jour du cours</dt><dd><button class="btn btn-sm ${live?'btn-accent':'btn-plain'}" data-a="findOpen" data-b="${b.id}" data-s="${s.id}">📍 Trouver ${who}</button><br><span class="muted small">${live?'Disponible maintenant':'Disponible 45 min avant le cours'}</span></dd>`;
   const k=h.indexOf('</dl>');return k>0?h.slice(0,k)+row+h.slice(k):h})(bookingCard);
 MOD3.find=function(u,m){const F=st.find;if(!F)return ['',false];const b=B(F.bid);const admin=u.role==='admin';const other=admin?name(userById(b.owner)):(ui().coach.name||'Votre entraîneur');const first=String(other).split(' ')[0];
   return [`<div class="findv"><div class="row" style="display:flex;justify-content:space-between;gap:10px;align-items:center"><div><span class="eyebrow">Le jour du cours · ${esc(b.lieu)}</span><h3 style="margin:2px 0">Trouver ${esc(first)}</h3></div><span class="pill ${F.real?'ok':'warn'}" id="fdSrc">${F.real?'GPS du téléphone':'Position simulée (démo)'}</span></div>
@@ -19371,7 +19371,11 @@ cal4=(old=>function(c,u,opt){const v=st.c4v||'mois';let B=null;try{B=c&&c.bv12&&
    Lien avec Finances › Collectes et commandites : les versements sont des entrées finOf(c).funds kind 'commandite' avec spid = id du commanditaire. */
 const CMLV=[['or','Or'],['argent','Argent'],['bronze','Bronze']];const CMLVL=Object.fromEntries(CMLV);
 const CMVIS=[['pub','Page publique'],['home','Accueil'],['res','PDF des résultats (course amicale)'],['bib','Dossards (course amicale)']];
-function cmOf(c){if(c.cm12&&c.cm12.v)return c.cm12;c.cm12={v:1,sp:[],set:{t:'Merci à nos commanditaires'}};return c.cm12}
+/* v7.34 : dans un vrai compte en ligne (hors démonstration), les commanditaires d'exemple sont retirés et ne sont plus créés */
+const cmReal=()=>{try{return !!(R&&R.on&&!R.demoCode)}catch(e){return false}};
+function cmOf(c){if(!(c.cm12&&c.cm12.v))c.cm12={v:1,sp:[],set:{t:'Merci à nos commanditaires'}};
+  if(cmReal()&&Array.isArray(c.cm12.sp)&&c.cm12.sp.some(x=>x&&/\(exemple\)/i.test(x.n||'')))c.cm12.sp=c.cm12.sp.filter(x=>!(x&&/\(exemple\)/i.test(x.n||'')));
+  return c.cm12}
 function cmP(){if(db.cm12&&db.cm12.v)return db.cm12;db.cm12={v:1,sp:[],set:{t:'Merci à nos partenaires'}};return db.cm12}
 const cmLive=sp=>{const T=today();return sp.on!==false&&(!sp.from||T>=sp.from)&&(!sp.to||T<=sp.to)};
 window.fcCm={P:cmP,live:cmLive}; /* Étape 9 : commanditaires publiés avec la vitrine */
@@ -19506,7 +19510,7 @@ function cmMkLogo(t1,t2,col,acc,shape){try{const cv=document.createElement('canv
   else if(shape==='leaf'){g.beginPath();g.ellipse(52,60,22,40,Math.PI/5,0,Math.PI*2);g.fill();g.strokeStyle='#fff';g.lineWidth=4;g.beginPath();g.moveTo(36,84);g.lineTo(68,36);g.stroke()}
   else{g.beginPath();g.roundRect?g.roundRect(14,20,76,80,16):g.rect(14,20,76,80);g.fill();g.fillStyle='#fff';g.font='bold 46px Arial';g.textAlign='center';g.fillText(t1[0],52,77)}
   g.textAlign='left';g.fillStyle=col;let fs=46;g.font='bold '+fs+'px Arial';while(g.measureText(t1).width>244&&fs>26){fs-=2;g.font='bold '+fs+'px Arial'}g.fillText(t1,102,62);g.fillStyle=acc;g.font='700 22px Arial';g.fillText(t2,104,94);return {logo:cv.toDataURL('image/png'),lw:360,lh:120}}catch(e){return {logo:'',lw:0,lh:0}}}
-function cmDemo(c){const S=cmOf(c);if(S.sp.length)return;const T=today();const F=finOf(c);
+function cmDemo(c){if(cmReal())return;const S=cmOf(c);if(S.sp.length)return;const T=today();const F=finOf(c);
   const mk=(n,lvl,amt,lg,o)=>Object.assign(cmDraft({}),{id:nid('cm'),n,lvl,amt,on:true,at:T},lg,o||{});
   const cn=mk('Le Coureur Nordique (exemple)','or',1000,cmMkLogo('Coureur','NORDIQUE','#13325b','#d24a2a','pin'),{url:'https://www.exemple.ca/coureur-nordique',from:plus(T,-60),to:plus(T,240),vis:{pub:true,home:true,res:true,bib:true},ct:'Annie Roy',email:'annie@coureurnordique.exemple.ca',note:'Logo sur les dossards et les résultats, 15 % aux membres (code SAPINS15).'});
   const qd=mk('Quincaillerie Dubé (exemple)','argent',500,cmMkLogo('Dubé','QUINCAILLERIE','#3a3a3a','#e3a20b','sq'),{url:'https://www.exemple.ca/quincaillerie-dube',from:plus(T,-30),to:plus(T,20),vis:{pub:true,home:true,res:true,bib:false},email:'info@quincaillerie.exemple.ca'});
@@ -19867,6 +19871,8 @@ A.chSave=(old=>function(d){const g=i=>(document.getElementById(i)||{}).value;con
 /* ---------- Offre et tarifs : page « Tests et services » ---------- */
 ASEC.svc={l:'Tests et services',i:'heart',f:()=>{const h=ASEC.abos.f();const a=h.indexOf('<h3 class="sech">Services ponctuels</h3>');const b=h.indexOf('<h3 class="sech">Abonnés</h3>');const part=a>=0?h.slice(a,b>a?b:undefined):'';
   const cl=db.users.filter(u=>u.role==='client'&&!u.pending&&u.fiche);const sv=(db.svc||[]).find(x=>x.grant==='dfa');
+  /* v7.34 : test de seuils avec ceinture Polar prêtée caché (l'entraîneur n'a pas la ceinture). Remettre DFA_OPEN à true pour le rouvrir. */
+  const DFA_OPEN=false;if(!DFA_OPEN)return part||'<div class="empty">Aucun service ponctuel pour l\'instant.</div>';
   return `<section class="panel svc7hero" style="margin-bottom:14px"><span class="eyebrow">Test de seuils sans piqûre${sv?' · '+money(sv.p):''}</span><h3>DFA α1 avec une ceinture Polar H10 prêtée</h3>
     <p class="small">L'app guide l'athlète : 10 min d'échauffement facile, puis un palier un peu plus vite toutes les 3 minutes, avec décompte, bips et voix. Elle calcule le seuil aérobie (α1 = 0,75, fiable) et estime le seuil anaérobie (α1 = 0,5, moins précis), puis met à jour les zones cardio d'un clic.</p>
     <p class="small muted">À dire aux clients : « test de seuils sans piqûre ». Ce n'est pas un test de lactate : le vrai test lactate (avec piqûre, lecteur portable) est un service séparé${(db.svc||[]).find(x=>/lactate/i.test(x.n))?' à '+money((db.svc||[]).find(x=>/lactate/i.test(x.n)).p):''}.</p>
@@ -24052,7 +24058,7 @@ document.head.insertAdjacentHTML('beforeend',`<style>
        recherche, « Tout cocher » (liste filtrée) et « Tout retirer » (avec confirmation). Dans la mise en place et la page Centres.
    D6. Calendrier : « + Compétition » dans la barre du calendrier et dans le jour touché (date déjà remplie), import Coupe Québec. */
 {
-const FC_BUILD='2026-12-23-v7.33';                 /* à changer à chaque nouvelle version, avec le fichier version.txt */
+const FC_BUILD='2026-12-23-v7.34';                 /* à changer à chaque nouvelle version, avec le fichier version.txt */
 const FC_BUILD_LBL='21 nov. 2026 · Factures : prix après rabais, export comptable mensuel, factures reçues à valider, logo selon l\'émetteur · Paiements réels v2 (rabais personnels (location gratuite avec carte enregistrée sans frais, part d\'un partenaire, ventes de FidjiCoach : abonnement direct, Athlète Plus, forfaits Solo et Pro); réglage « Web et application », sortie ajoutée à la main, lieu par défaut « Sans lieu précis »; pas de disponibilités en double, prévision du jour du cours, test Ruffier réparé; météo Environnement et Changement climatique Canada, Météo et Centres dans le menu, club retiré de cet appareil à la déconnexion; pied de page FidjiCoach, prix en dollars canadiens, frais estimés 3,1 % + 0,30 $, remboursement complet = cours annulé, paiements désactivés dans la démo, mention CAD sur les factures)';
 window.FC_BUILD=FC_BUILD;
 const C8={newer:null,told:false,hiddenAt:0,sw:null,busy:false};

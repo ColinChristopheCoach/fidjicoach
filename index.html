@@ -1776,7 +1776,7 @@ function bookV(u){
     <div class="step"><span class="lbl">${st.pk.max>1?'Dates (jusqu\'à '+st.pk.max+')':'Date et heure'} <span style="color:var(--accent)">*</span></span>
       ${st.pk.max>1?`<p class="muted small">Choisissez vos dates maintenant, ou seulement quelques-unes : les cours non planifiés restent en crédit et vous les planifiez plus tard depuis « Mes réservations ».</p>`:''}
       ${selectedV(R.sel)}${calV()}
-      ${st.pk.max>1&&R.sel.length?`<p class="muted small">${left>0?left+' cours resteront en crédit.':'Toutes les dates sont choisies.'}</p>`:''}</div>
+      ${st.pk.max>1&&R.sel.length?`<p class="muted small">${left>0?left+(left>1?' cours resteront':' cours restera')+' en crédit.':'Toutes les dates sont choisies.'}</p>`:''}</div>
     <div class="step"><label for="rLieu">Centre de ski de fond <span style="color:var(--accent)">*</span></label>
       <select id="rLieu" data-r="lieu" required><option value="">Choisir sur la carte ou dans la liste</option>${db.centres.filter(c=>c.ok).map(c=>`<option ${R.lieu===c.name?'selected':''}>${esc(c.name)}</option>`).join('')}</select>
       ${mapV('R',(db.centres.find(c=>c.name===R.lieu)||{}).id)}
@@ -2522,7 +2522,7 @@ function bookV(u){
   else if(s===2){const left=st.pk.max-R.sel.length;main=`
     <div class="step"><span class="lbl">${st.pk.max>1?'Dates (jusqu\'à '+st.pk.max+')':'Date et heure'} <span class="req">*</span></span>
       ${st.pk.max>1?`<p class="muted small">Choisissez vos dates maintenant ou seulement quelques-unes : les cours non planifiés restent en crédit.</p>`:''}
-      ${selectedV(R.sel)}${calV()}${st.pk.max>1&&R.sel.length?`<p class="muted small">${left>0?left+' cours resteront en crédit.':'Toutes les dates sont choisies.'}</p>`:''}</div>`}
+      ${selectedV(R.sel)}${calV()}${st.pk.max>1&&R.sel.length?`<p class="muted small">${left>0?left+(left>1?' cours resteront':' cours restera')+' en crédit.':'Toutes les dates sont choisies.'}</p>`:''}</div>`}
   else if(s===3){const c=db.centres.find(x=>x.name===R.lieu);main=`
     <div class="step"><label for="rLieu">Centre de ski de fond <span class="req">*</span></label>
       <select id="rLieu" data-r="lieu"><option value="">Choisir sur la carte ou dans la liste</option>${db.centres.filter(x=>x.ok).map(x=>`<option ${R.lieu===x.name?'selected':''}>${esc(x.name)}</option>`).join('')}</select>
@@ -3175,7 +3175,7 @@ bookV=function(u){
   else if(s===4){const left=st.pk.max-R.sel.length;main=`
     <div class="step"><span class="lbl">${st.pk.max>1?'Dates (jusqu\'à '+st.pk.max+')':'Date et heure'} <span class="req">*</span></span>
       ${st.pk.max>1?`<p class="muted small">Choisissez vos dates maintenant ou seulement quelques-unes : les cours non planifiés restent en crédit.</p>`:''}
-      ${selectedV(R.sel)}${calV()}${st.pk.max>1&&R.sel.length?`<p class="muted small">${left>0?left+' cours resteront en crédit.':'Toutes les dates sont choisies.'}</p>`:''}</div>`}
+      ${selectedV(R.sel)}${calV()}${st.pk.max>1&&R.sel.length?`<p class="muted small">${left>0?left+(left>1?' cours resteront':' cours restera')+' en crédit.':'Toutes les dates sont choisies.'}</p>`:''}</div>`}
   else if(s===5)main=`<div class="step"><span class="lbl">Besoin d'équipement? <span class="req">*</span></span><div class="seg"><button class="${R.wantRent===false?'on':''}" data-a="wantRent" data-v="0">Non, nous avons notre équipement</button><button class="${R.wantRent===true?'on':''}" data-a="wantRent" data-v="1">Oui, louer de l'équipement<small>Skis, bottes, bâtons</small></button></div></div>${R.wantRent?rentBlock(R,u):''}`;
   else main=`${recapV(R,u,q)}
     ${firstBuy?`<div class="step"><div class="field"><span>Code de parrainage (facultatif)</span><div class="refbox"><input id="rRef" type="text" data-r="ref" value="${esc(R.ref)}" placeholder="Ex. : Q7MK2XD94R" maxlength="16" autocomplete="off"><button class="btn btn-sm btn-plain" data-a="applyRef">Appliquer</button></div>${R.refMsg?`<span class="${R.refOk?'ok-t':'err'}">${esc(R.refMsg)}</span>`:''}</div></div>`:''}
@@ -3845,7 +3845,7 @@ scanPanel=function(){const f=st.scanCode?findUnit(st.scanCode):null;let res='';
         <div class="grid2" style="margin-top:10px"><label class="field"><span>État</span><select data-unit="etat">${ETATS_U.map(e=>`<option ${u.etat===e?'selected':''}>${e}</option>`).join('')}</select></label><label class="field"><span>Note</span><input type="text" data-unit="note" value="${esc(u.note)}" placeholder="Ex. : semelle à refaire"></label><label class="field"><span>Lieu d'entreposage</span><input type="text" data-unit="lieu" value="${esc(u.lieu||'')}" placeholder="Ex. : Sac 3, Boîte 12" maxlength="40"></label></div>
         <div class="actions" style="margin-top:8px"><label class="btn btn-sm btn-plain" for="unitPhoto">${u.photo?'Changer la photo':'Prendre une photo'}</label><input id="unitPhoto" type="file" accept="image/*" capture="environment" hidden>${u.photo?'<button class="btn btn-sm btn-plain" data-a="unitPhotoX">Retirer la photo</button>':''}<button class="btn btn-sm btn-plain" data-a="itemEdit" data-i="${i.id}">Modifier le modèle et les prix</button></div></details></article>`}
   return `<div class="panel scanbox" style="border-top-color:var(--line)"><span class="eyebrow">Avant chaque remise</span><h3>Scanner ${(db.settings.codeSym||'qr')==='bar'?'le code-barres':'le code QR'}</h3>
-    <p class="muted small">Dans l'application, ce bouton ouvre la caméra. Le scan confirme la bonne personne, la date de retour, et met l'article en « Distribué ». Dans la démo, entrez le code ou choisissez-le.</p>
+    <p class="muted small">Dans l'application, ce bouton ouvre la caméra. Le scan confirme la bonne personne, la date de retour, et met l'article en « Distribué ». Sur le web, entrez le code ou choisissez-le.</p>
     <form id="scanForm" class="refbox" novalidate style="margin-top:8px"><input id="scanIn" type="text" placeholder="Ex. : SKI-CL-ROS-185-G-001" autocomplete="off" value="${esc(st.scanCode||'')}"><button class="btn btn-accent" type="submit">Rechercher</button></form>
     <label class="field" style="margin-top:8px"><span>Simuler un scan</span><select id="scanSim" data-scan="1"><option value="">Choisir une étiquette</option>${db.inventory.map(i=>`<optgroup label="${esc(itemLabel(i))}">${(i.units||[]).flatMap(u=>pieceCodes(i,u).map(c=>`<option value="${c}" ${st.scanCode===c?'selected':''}>${c} · ${unitStatus(i,u)[0]}</option>`)).join('')}</optgroup>`).join('')}</select></label></div>${res}`};
 function giveUnit(r,l,u,due){l.dist=nowStr();l.due=due;u.out={kind:'r',id:r.id,rid:r.id,lineId:l.id,since:nowStr(),due}}
@@ -4819,13 +4819,14 @@ MOD3.fb=function(u,m){const b=B(m.bid),s=b.sessions.find(x=>x.id===m.sid);const 
     <label class="field"><span>Ce que vous avez le plus aimé</span><textarea id="fbLike" rows="2" data-notr="1">${esc(F.like||'')}</textarea></label>
     <label class="field"><span>Ce qui pourrait être amélioré (cours ou plateforme)</span><textarea id="fbBetter" rows="2" data-notr="1">${esc(F.better||'')}</textarea></label>
     <label class="check2"><input type="checkbox" id="fbAnon" ${F.anon?'checked':''}> <span>Envoyer mon avis de façon anonyme</span></label>
-    <div class="actions"><button class="btn btn-accent" data-a="fbSend">Envoyer</button><button class="btn btn-plain" data-a="close">Plus tard</button></div>`,true]};
+    <div class="actions"><button class="btn btn-accent" data-a="avisSend">Envoyer</button><button class="btn btn-plain" data-a="close">Plus tard</button></div>`,true]};
 const fbKeep=()=>{const g=id=>document.getElementById(id);if(g('fbLike'))st.fb.like=g('fbLike').value;if(g('fbBetter'))st.fb.better=g('fbBetter').value;if(g('fbAnon'))st.fb.anon=g('fbAnon').checked};
 Object.assign(A,{
   fbOpen(d){st.fb={};st.modal={kind:'fb',bid:d.b,sid:d.s};render()},
   fbStar(d){fbKeep();st.fb[d.k]=Number(d.v);render()},fbNps(d){fbKeep();st.fb.nps=Number(d.v);render()},
   fbSkip(d){const u=me();u.fbSkip=[...(u.fbSkip||[]),d.s];save();render();flash('D\'accord, pas de problème')},
-  fbSend(){fbKeep();const F=st.fb,m=st.modal,u=me();if(!FBQ.some(([k])=>F[k])&&F.nps==null&&!String(F.like||'').trim()&&!String(F.better||'').trim()){flash('Répondez à au moins une question, ou touchez « Plus tard »');return}
+  /* v7.33 : « avisSend » (et non « fbSend ») : l'action « fbSend » des suggestions à FidjiCoach, définie plus bas, la remplaçait et l'avis ne partait jamais */
+  avisSend(){fbKeep();const F=st.fb,m=st.modal,u=me();if(!FBQ.some(([k])=>F[k])&&F.nps==null&&!String(F.like||'').trim()&&!String(F.better||'').trim()){flash('Répondez à au moins une question, ou touchez « Plus tard »');return}
     (db.feedback=db.feedback||[]).unshift({id:'fb'+uid(),bid:m.bid,sid:m.sid,userId:u.id,anon:!!F.anon,at:nowStr(),...Object.fromEntries(FBQ.map(([k])=>[k,F[k]||null])),nps:F.nps??null,like:String(F.like||'').trim(),better:String(F.better||'').trim()});
     notify('Message','Nouvel avis '+(F.anon?'anonyme':'de '+name(u))+' sur un cours'+(F.global?' : '+F.global+'/5':'')+'.');save();st.modal=null;st.fb=null;render();flash('Merci pour votre avis!')}});
 ASEC.avis={l:'Avis des clients',i:'trophy',f:()=>avisV()};
@@ -4833,7 +4834,7 @@ function avisV(){const L=(db.feedback||[]).slice();if(!L.length)return '<div cla
   const avg=k=>{const v=L.map(f=>f[k]).filter(x=>x);return v.length?(v.reduce((a,b)=>a+b,0)/v.length):null};const np=L.map(f=>f.nps).filter(x=>x!=null);const nps=np.length?Math.round((np.filter(x=>x>=9).length-np.filter(x=>x<=6).length)/np.length*100):null;
   return `<div class="stats"><div class="stat"><b>${L.length}</b><span>avis reçus</span></div><div class="stat"><b>${avg('global')?avg('global').toFixed(1).replace('.',',')+' / 5':'—'}</b><span>satisfaction générale</span></div><div class="stat"><b>${nps!=null?(nps>0?'+':'')+nps:'—'}</b><span>score de recommandation (NPS)</span></div></div>
   <div class="panel" style="border-top-color:var(--line)"><span class="eyebrow">Moyennes</span>${FBQ.map(([k,l])=>{const a=avg(k);return `<div class="fbbar"><span>${l}</span><span class="bar"><i style="width:${a?a/5*100:0}%"></i></span><b>${a?a.toFixed(1).replace('.',','):'—'}</b></div>`}).join('')}</div>
-  <h3 class="sech">Commentaires</h3><div class="list">${L.map(f=>{const b=B(f.bid);const s=b&&b.sessions.find(x=>x.id===f.sid);return `<article class="card"><div class="row"><b>${f.anon?'Anonyme':`<button class="linkbtn" data-a="openClient" data-u="${f.userId}">${esc(name(userById(f.userId)))}</button>`}</b><span class="muted small">${esc(f.at)}${s?' · cours du '+dfmt(s.date):''}${b?' · '+esc(b.lieu):''}</span></div>
+  <h3 class="sech">Commentaires</h3><div class="list">${L.map(f=>{const b=B(f.bid);const s=b&&b.sessions.find(x=>x.id===f.sid);return `<article class="card"><div class="row"><b>${f.anon?'Anonyme':`<button class="linkbtn" data-a="openClient" data-u="${f.userId}">${esc(name(userById(f.userId)))}</button>`}</b><span class="muted small">${f.anon?'':esc(f.at||'')+(s?' · cours du '+dfmt(s.date):'')+(b?' · '+esc(b.lieu):'')}</span></div>
     <p class="small">${FBQ.filter(([k])=>f[k]).map(([k,l])=>`${l.split(' (')[0]} : <b>${f[k]}/5</b>`).join(' · ')}${f.nps!=null?` · Recommandation : <b>${f.nps}/10</b>`:''}</p>${f.like?`<p data-notr="1"><b>Aimé :</b> ${esc(f.like)}</p>`:''}${f.better?`<p data-notr="1"><b>À améliorer :</b> ${esc(f.better)}</p>`:''}</article>`}).join('')}</div>`}
 
 /* ---------- Données d'exemple ---------- */
@@ -6292,7 +6293,7 @@ function findWindow(b){const now=new Date();for(const s of b.sessions||[]){const
 const nextSess=b=>(b.sessions||[]).filter(s=>s.date>=today()).sort((x,y)=>(x.date+x.start).localeCompare(y.date+y.start))[0];
 bookingCard=(old=>function(b,u,admin){let h=old(b,u,admin);if(b.cancelled)return h;const live=findWindow(b);const s=live||nextSess(b);if(!s)return h;const c=ctrByName(b.lieu);if(c&&c.kind==='enligne')return h;
   const who=admin?(b.parts.length>1?'mon groupe':'mon client'):'mon entraîneur';
-  const row=`<dt>Le jour du cours</dt><dd><button class="btn btn-sm ${live?'btn-accent':'btn-plain'}" data-a="findOpen" data-b="${b.id}" data-s="${s.id}">📍 Trouver ${who}</button><br><span class="muted small">${live?'Disponible maintenant':'Disponible 45 min avant le cours (démo : essayez-le maintenant)'}</span></dd>`;
+  const row=`<dt>Le jour du cours</dt><dd><button class="btn btn-sm ${live?'btn-accent':'btn-plain'}" data-a="findOpen" data-b="${b.id}" data-s="${s.id}">📍 Trouver ${who}</button><br><span class="muted small">${live?'Disponible maintenant':'Disponible 45 min avant le cours'}</span></dd>`;
   const k=h.indexOf('</dl>');return k>0?h.slice(0,k)+row+h.slice(k):h})(bookingCard);
 MOD3.find=function(u,m){const F=st.find;if(!F)return ['',false];const b=B(F.bid);const admin=u.role==='admin';const other=admin?name(userById(b.owner)):(ui().coach.name||'Votre entraîneur');const first=String(other).split(' ')[0];
   return [`<div class="findv"><div class="row" style="display:flex;justify-content:space-between;gap:10px;align-items:center"><div><span class="eyebrow">Le jour du cours · ${esc(b.lieu)}</span><h3 style="margin:2px 0">Trouver ${esc(first)}</h3></div><span class="pill ${F.real?'ok':'warn'}" id="fdSrc">${F.real?'GPS du téléphone':'Position simulée (démo)'}</span></div>
@@ -7051,7 +7052,7 @@ sheetsFrom=(old=>function(d){const S=old(d);const U=id=>d.users.find(u=>u.id===i
   const prog=[...(d.results||[]).map(r=>({'Type':'Résultat','Client':N(U(r.userId)),'Test ou objectif':r.test,'Date':r.date,'Valeur':r.value,'Note':r.note||''})),...(d.goals||[]).map(g=>({'Type':'Objectif','Client':N(U(g.userId)),'Test ou objectif':g.text,'Date':g.date,'Valeur':g.done?'Atteint':'En cours','Note':''}))];
   const evs=(d.events||[]).map(e=>({'Client':N(U(e.userId)),'Type':e.kind,'Titre':e.title,'Du':e.date,'Au':e.end||'','Lieu':e.lieu||'','Objectif':e.goal||''}));
   const vids=(d.videos||[]).map(v=>({'Client':N(U(v.userId)),'Titre':v.title,'Discipline':v.disc||'','Date':v.date,'Commentaires':(v.notes||[]).map(n=>typeof n==='string'?n:(n.t||n.text||'')).join(' | ')}));
-  const avis=(d.feedback||[]).map(f=>({'Date':f.at,'Client':f.anon?'Anonyme':N(U(f.userId)),'Note globale':f.global,'Recommande (0-10)':f.nps,'Aimé':f.like||'','À améliorer':f.better||''}));
+  const avis=(d.feedback||[]).map(f=>({'Date':f.anon?'':(f.at||''),'Client':f.anon?'Anonyme':N(U(f.userId)),'Note globale':f.global,'Recommande (0-10)':f.nps,'Aimé':f.like||'','À améliorer':f.better||''}));
   const perso=(d.perso||[]).map(p=>({'Date':p.date,'Début':p.start,'Fin':p.end,'Titre':p.title}));
   const nl=(d.newsletter||[]).map(n=>({'Courriel':n.email,'Inscrit le':n.at,'Source':n.source||''}));
   const reg=[['Entraîneur',JSON.stringify(((d.settings||{}).ui||{}).coach||{})],['Point de départ',JSON.stringify(((d.settings||{}).ui||{}).home||{})],['Frais de déplacement',JSON.stringify((d.settings||{}).travel||{})],['Sport',((d.settings||{}).sport||{}).name||''],['Sauvegardes',JSON.stringify(Object.fromEntries(Object.entries((d.settings||{}).backup||{}).filter(([k])=>k!=='dest')))]].map(([k,v])=>({'Réglage':k,'Valeur':v}));
@@ -19369,7 +19370,11 @@ cal4=(old=>function(c,u,opt){const v=st.c4v||'mois';let B=null;try{B=c&&c.bv12&&
    Lien avec Finances › Collectes et commandites : les versements sont des entrées finOf(c).funds kind 'commandite' avec spid = id du commanditaire. */
 const CMLV=[['or','Or'],['argent','Argent'],['bronze','Bronze']];const CMLVL=Object.fromEntries(CMLV);
 const CMVIS=[['pub','Page publique'],['home','Accueil'],['res','PDF des résultats (course amicale)'],['bib','Dossards (course amicale)']];
-function cmOf(c){if(c.cm12&&c.cm12.v)return c.cm12;c.cm12={v:1,sp:[],set:{t:'Merci à nos commanditaires'}};return c.cm12}
+/* v7.34 : dans un vrai compte en ligne (hors démonstration), les commanditaires d'exemple sont retirés et ne sont plus créés */
+const cmReal=()=>{try{return !!(R&&R.on&&!R.demoCode)}catch(e){return false}};
+function cmOf(c){if(!(c.cm12&&c.cm12.v))c.cm12={v:1,sp:[],set:{t:'Merci à nos commanditaires'}};
+  if(cmReal()&&Array.isArray(c.cm12.sp)&&c.cm12.sp.some(x=>x&&/\(exemple\)/i.test(x.n||'')))c.cm12.sp=c.cm12.sp.filter(x=>!(x&&/\(exemple\)/i.test(x.n||'')));
+  return c.cm12}
 function cmP(){if(db.cm12&&db.cm12.v)return db.cm12;db.cm12={v:1,sp:[],set:{t:'Merci à nos partenaires'}};return db.cm12}
 const cmLive=sp=>{const T=today();return sp.on!==false&&(!sp.from||T>=sp.from)&&(!sp.to||T<=sp.to)};
 window.fcCm={P:cmP,live:cmLive}; /* Étape 9 : commanditaires publiés avec la vitrine */
@@ -19504,7 +19509,7 @@ function cmMkLogo(t1,t2,col,acc,shape){try{const cv=document.createElement('canv
   else if(shape==='leaf'){g.beginPath();g.ellipse(52,60,22,40,Math.PI/5,0,Math.PI*2);g.fill();g.strokeStyle='#fff';g.lineWidth=4;g.beginPath();g.moveTo(36,84);g.lineTo(68,36);g.stroke()}
   else{g.beginPath();g.roundRect?g.roundRect(14,20,76,80,16):g.rect(14,20,76,80);g.fill();g.fillStyle='#fff';g.font='bold 46px Arial';g.textAlign='center';g.fillText(t1[0],52,77)}
   g.textAlign='left';g.fillStyle=col;let fs=46;g.font='bold '+fs+'px Arial';while(g.measureText(t1).width>244&&fs>26){fs-=2;g.font='bold '+fs+'px Arial'}g.fillText(t1,102,62);g.fillStyle=acc;g.font='700 22px Arial';g.fillText(t2,104,94);return {logo:cv.toDataURL('image/png'),lw:360,lh:120}}catch(e){return {logo:'',lw:0,lh:0}}}
-function cmDemo(c){const S=cmOf(c);if(S.sp.length)return;const T=today();const F=finOf(c);
+function cmDemo(c){if(cmReal())return;const S=cmOf(c);if(S.sp.length)return;const T=today();const F=finOf(c);
   const mk=(n,lvl,amt,lg,o)=>Object.assign(cmDraft({}),{id:nid('cm'),n,lvl,amt,on:true,at:T},lg,o||{});
   const cn=mk('Le Coureur Nordique (exemple)','or',1000,cmMkLogo('Coureur','NORDIQUE','#13325b','#d24a2a','pin'),{url:'https://www.exemple.ca/coureur-nordique',from:plus(T,-60),to:plus(T,240),vis:{pub:true,home:true,res:true,bib:true},ct:'Annie Roy',email:'annie@coureurnordique.exemple.ca',note:'Logo sur les dossards et les résultats, 15 % aux membres (code SAPINS15).'});
   const qd=mk('Quincaillerie Dubé (exemple)','argent',500,cmMkLogo('Dubé','QUINCAILLERIE','#3a3a3a','#e3a20b','sq'),{url:'https://www.exemple.ca/quincaillerie-dube',from:plus(T,-30),to:plus(T,20),vis:{pub:true,home:true,res:true,bib:false},email:'info@quincaillerie.exemple.ca'});
@@ -19865,6 +19870,8 @@ A.chSave=(old=>function(d){const g=i=>(document.getElementById(i)||{}).value;con
 /* ---------- Offre et tarifs : page « Tests et services » ---------- */
 ASEC.svc={l:'Tests et services',i:'heart',f:()=>{const h=ASEC.abos.f();const a=h.indexOf('<h3 class="sech">Services ponctuels</h3>');const b=h.indexOf('<h3 class="sech">Abonnés</h3>');const part=a>=0?h.slice(a,b>a?b:undefined):'';
   const cl=db.users.filter(u=>u.role==='client'&&!u.pending&&u.fiche);const sv=(db.svc||[]).find(x=>x.grant==='dfa');
+  /* v7.34 : test de seuils avec ceinture Polar prêtée caché (l'entraîneur n'a pas la ceinture). Remettre DFA_OPEN à true pour le rouvrir. */
+  const DFA_OPEN=false;if(!DFA_OPEN)return part||'<div class="empty">Aucun service ponctuel pour l\'instant.</div>';
   return `<section class="panel svc7hero" style="margin-bottom:14px"><span class="eyebrow">Test de seuils sans piqûre${sv?' · '+money(sv.p):''}</span><h3>DFA α1 avec une ceinture Polar H10 prêtée</h3>
     <p class="small">L'app guide l'athlète : 10 min d'échauffement facile, puis un palier un peu plus vite toutes les 3 minutes, avec décompte, bips et voix. Elle calcule le seuil aérobie (α1 = 0,75, fiable) et estime le seuil anaérobie (α1 = 0,5, moins précis), puis met à jour les zones cardio d'un clic.</p>
     <p class="small muted">À dire aux clients : « test de seuils sans piqûre ». Ce n'est pas un test de lactate : le vrai test lactate (avec piqûre, lecteur portable) est un service séparé${(db.svc||[]).find(x=>/lactate/i.test(x.n))?' à '+money((db.svc||[]).find(x=>/lactate/i.test(x.n)).p):''}.</p>
@@ -22608,8 +22615,8 @@ const nAny=id=>(db.notifs||[]).find(x=>x.id===id)||(db.cnotifs||[]).find(x=>x.id
 function nTarget(n){if(!n||!R.on)return null;const k=String(n.kind||''),t=String(n.text||'');
   const b=n.booking?db.bookings.find(x=>x.real&&x.sid===n.booking):null;const ref=(b&&b.ref)||(t.match(/\bCC-[A-Z0-9]{3,}\b/)||[])[0]||null;
   if(n.conv||k==='Message')return {t:'msg',c:n.conv||null};
-  if(R.role==='admin'){if(k==='Abonnement')return {t:'nav',s:'abos'};if(k==='Plateforme')return {t:'nav',s:'fcpay'};if(k==='Nouveau client')return {t:'nav',s:'clients'};return n.booking||ref?{t:'book',ref}:null}
-  if(k==='Document'||k==='Plan d\'entraînement')return {t:'p',p:'docs'};if(k==='Programme')return {t:'p',p:'muscu'};if(k==='Étirements')return {t:'p',p:'stretch'};if(k==='Abonnement')return {t:'p',p:'abo'};
+  if(R.role==='admin'){if(k==='Abonnement')return {t:'nav',s:'abos'};if(k==='Plateforme')return {t:'nav',s:'fcpay'};if(k==='Nouveau client')return {t:'nav',s:'clients'};if(k==='Avis')return {t:'nav',s:'avis'};if(k==='Objectif')return {t:'nav',s:'clients'};return n.booking||ref?{t:'book',ref}:null}
+  if(k==='Document'||k==='Plan d\'entraînement')return {t:'p',p:'docs'};if(k==='Programme')return {t:'p',p:'muscu'};if(k==='Étirements')return {t:'p',p:'stretch'};if(k==='Abonnement')return {t:'p',p:'abo'};if(k==='Objectif')return {t:'p',p:'compet'};
   return n.booking||ref||/frais de location/i.test(t)?{t:'book',ref:/frais de location/i.test(t)?null:ref}:null}
 const NLBL={msg:'Lire le message',nav:'Ouvrir',p:'Ouvrir'};
 const nLabel=(n,T)=>T.t==='book'?(/Interac/i.test(n.kind||'')&&R.role==='admin'?'Voir le virement à confirmer':/frais de location/i.test(n.text||'')?'Voir les frais':'Voir la réservation'):NLBL[T.t];
@@ -22863,9 +22870,9 @@ A.bookNow=(old=>function(){if(platMode()){A.pgo({v:'trouver'});return}return old
 function platAboutV(){
   return `<main class="wrap app fc9plat">
   <section class="fc9hero"><span class="eyebrow" style="color:var(--navy-soft)">La plateforme des entraîneurs</span><h1>Fidji<em class="fcx">Coach</em></h1>
-    <p class="lead">Chaque entraîneur a sa page : son histoire, ses tarifs, ses disponibilités, ses centres et sa météo. Vous réservez et payez en ligne, vous échangez avec lui par messages et vous suivez votre entraînement, vos programmes et vos documents au même endroit.</p>
+    <p class="lead">Chaque entraîneur a sa page : son histoire, ses tarifs, ses disponibilités, ses centres et sa météo. Vous réservez et payez en ligne, vous échangez avec lui par messages et vous retrouvez vos cours, vos factures et vos documents au même endroit.</p>
     <div class="cta"><button class="btn btn-accent" data-a="pgo" data-v="trouver">Trouver un entraîneur</button><button class="btn btn-ghost" data-a="hLogin">Connexion</button></div></section>
-  <section class="two"><div class="panel"><span class="eyebrow">Pour les clients et les parents</span><h3>Un compte, votre entraîneur</h3><p class="muted">Vous choisissez votre entraîneur, puis vous créez votre compte chez lui. Réservations, paiements par carte, messages, documents, programmes de musculation et d'étirements, test Ruffier et plan d'entraînement : tout vous suit, sur le cellulaire comme à l'ordinateur.</p></div>
+  <section class="two"><div class="panel"><span class="eyebrow">Pour les clients et les parents</span><h3>Un compte, votre entraîneur</h3><p class="muted">Vous choisissez votre entraîneur, puis vous créez votre compte chez lui. Réservations, paiements par carte, messages, factures et documents : tout vous suit, sur le cellulaire comme à l'ordinateur.</p></div>
     <div class="panel"><span class="eyebrow">Pour les entraîneurs</span><h3>Votre vitrine, vos clients, vos paiements</h3><p class="muted">FidjiCoach accueille les entraîneurs sur invitation. Vous recevez les paiements directement dans votre compte Stripe, vous publiez vos tarifs, vos conditions et votre politique d'annulation, et vous suivez vos athlètes.</p><p style="margin-top:10px"><button class="btn btn-sm btn-plain" data-a="fcAskInvite">Demander une invitation</button></p></div></section>
   ${window.fcFidjiV?window.fcFidjiV(true):''}
   <section class="panel" style="display:grid;gap:10px"><span class="eyebrow">Le fondateur</span><h3>Colin Christophe · entraîneur de ski de fond, Québec</h3><p class="muted">FidjiCoach est née sur les pistes : une plateforme pensée par un entraîneur, pour les entraîneurs et leurs athlètes. Colin y donne lui-même ses cours de ski de fond, en classique et en patin.</p>
@@ -24050,7 +24057,7 @@ document.head.insertAdjacentHTML('beforeend',`<style>
        recherche, « Tout cocher » (liste filtrée) et « Tout retirer » (avec confirmation). Dans la mise en place et la page Centres.
    D6. Calendrier : « + Compétition » dans la barre du calendrier et dans le jour touché (date déjà remplie), import Coupe Québec. */
 {
-const FC_BUILD='2026-12-23-v7.31';                 /* à changer à chaque nouvelle version, avec le fichier version.txt */
+const FC_BUILD='2026-12-23-v7.34';                 /* à changer à chaque nouvelle version, avec le fichier version.txt */
 const FC_BUILD_LBL='21 nov. 2026 · Factures : prix après rabais, export comptable mensuel, factures reçues à valider, logo selon l\'émetteur · Paiements réels v2 (rabais personnels (location gratuite avec carte enregistrée sans frais, part d\'un partenaire, ventes de FidjiCoach : abonnement direct, Athlète Plus, forfaits Solo et Pro); réglage « Web et application », sortie ajoutée à la main, lieu par défaut « Sans lieu précis »; pas de disponibilités en double, prévision du jour du cours, test Ruffier réparé; météo Environnement et Changement climatique Canada, Météo et Centres dans le menu, club retiré de cet appareil à la déconnexion; pied de page FidjiCoach, prix en dollars canadiens, frais estimés 3,1 % + 0,30 $, remboursement complet = cours annulé, paiements désactivés dans la démo, mention CAD sur les factures)';
 window.FC_BUILD=FC_BUILD;
 const C8={newer:null,told:false,hiddenAt:0,sw:null,busy:false};
@@ -25176,7 +25183,9 @@ const GO_BTN=`<button class="btn btn-plain" data-a="fc27Go">M'entraîner sans en
 const PANEL=`<section class="panel fc27solo" style="display:grid;gap:8px;margin-top:14px"><span class="eyebrow">Sans entraîneur</span><h3>Entraînez-vous avec FidjiCoach, seul</h3>
   <p class="muted">Un plan personnalisé qui s'ajuste chaque jour à votre forme (test Ruffier et VFC), avec musculation et étirements guidés. <b>15 $ par mois</b> ou <b>162 $ par année</b> (10 % de rabais). Un mois gratuit pour chaque personne que vous recommandez.</p>
   <div class="actions"><button class="btn btn-accent btn-sm" data-a="fc27Go">M'entraîner sans entraîneur</button></div></section>`;
-homeV=(old=>function(){let h=old.apply(this,arguments);try{if(!platMode())return h;
+/* v7.32 (23 déc. 2026) : offre « sans entraîneur » cachée du site public tant que l'app (test Ruffier, GPS) n'est pas sortie. Remettre SOLO_OPEN à true pour la rouvrir. */
+const SOLO_OPEN=false;
+homeV=(old=>function(){let h=old.apply(this,arguments);try{if(!platMode()||!SOLO_OPEN)return h;
   if((st.pubPage||'apropos')==='trouver'){h=h.replace(/(<p class="fc9note">)/,PANEL+'$1')}
   else{h=h.replace(/(<div class="cta">[\s\S]*?data-v="trouver">[^<]*<\/button>)/,'$1'+GO_BTN)}}catch(e){console.warn('c27 public',e)}return h})(homeV);
 
@@ -25477,6 +25486,149 @@ inv10Coach=(old=>function(){const o=old();try{if(R.on)o.logo=fcInvLogo()}catch(e
 applyPub=(old=>function(d){old(d);try{R.invLogoPub=d&&typeof d.invLogo==='string'?d.invLogo:''}catch(e){}})(applyPub);
 window.FC26logoSrc=()=>{try{return R.on?fcInvLogo():''}catch(e){return ''}};
 window.fcInvLogo=fcInvLogo;
+})();
+/* ================= v7.32 (23 déc. 2026) : suite de la vérification du jour où le lien est parti aux clients =================
+   1. « Ma famille », l'avis après le cours et « Mes compétitions et camps » sont enregistrés en ligne (table client_items,
+      fonctions ci_get, ci_put, ci_del). Avant, ils restaient sur l'appareil du client : l'entraîneur ne voyait rien, et la
+      famille disparaissait dès que la page était rechargée.
+      - Client : sa famille, ses compétitions et camps, ses avis (et les « Non merci ») le suivent sur tous ses appareils.
+      - Entraîneur : la famille paraît dans la fiche du client, les avis dans « Avis des clients » (un avis anonyme arrive
+        sans le nom du client et, depuis la v7.33, sans le cours, la date ni le lieu : la base ne les envoie plus), les compétitions et camps dans la fiche du client; il peut en ajouter ou en retirer.
+      - Avis dans la cloche (avec poussée) : nouvel avis, compétition ou camp ajouté (créés par la base).
+   2. Création de compte : les choix « Entraîneur », « Club », « Mon club » et « Les deux » sont cachés tant qu'il n'y a
+      ni club ni Stripe Connect réel (PRO_OPEN). Un entraîneur invité garde son parcours par lien.
+   3. Le champ « Courriel (facultatif, adulte) » d'un membre de la famille est retiré en ligne : aucune invitation n'était envoyée. */
+(function(){
+const PRO_OPEN=false;   /* remettre à true pour rouvrir les choix Entraîneur et Club de la création de compte */
+const CI={meta:{},key:null,loaded:false,busy:false,off:false,fam:{},famById:{},warned:false,dels:{}};
+const CIK=()=>'fc-ci-meta-'+R.uid+'-'+R.coachId;
+const ciCanon=x=>Array.isArray(x)?x.map(ciCanon):(x&&typeof x==='object'?Object.keys(x).sort().reduce((o,k)=>{if(x[k]!==undefined)o[k]=ciCanon(x[k]);return o},{}):x);
+const ciHash=x=>fnv(JSON.stringify(ciCanon(x)));   /* la base range les champs dans un autre ordre : empreinte indépendante de l'ordre */
+const ciMetaLoad=()=>{CI.meta={};try{const v=JSON.parse(localStorage.getItem(CIK())||'null');if(v&&typeof v==='object')CI.meta=v}catch(e){}};
+const ciMetaSave=()=>{try{localStorage.setItem(CIK(),JSON.stringify(CI.meta))}catch(e){}};
+const ciReal=id=>{const u=(db.users||[]).find(x=>x.id===id);return u&&u.role==='client'&&u.sid&&!u.ghost?u.sid:null};
+const famWire=m=>({id:m.id,lien:m.lien||'',email:m.pending?'':(m.email||''),created:m.created||'',role:m.role==='club'?'club':'client',fiche:m.fiche||{}});
+const famUser=(d,u)=>({id:d.id,role:d.role==='club'?'club':'client',email:d.email||'',pass:null,pending:false,guardian:u.id,lien:d.lien||'',code:'',refBy:null,credit:false,
+  created:d.created||'',photo:null,onboarded:true,notes:[],fiche:Object.assign({},d.fiche||{})});
+const famLocal=u=>(u.family||[]).map(id=>(db.users||[]).find(x=>x.id===id)).filter(m=>m&&!m.sid&&!m.ghost);
+
+/* ce que cet appareil a à enregistrer en ligne */
+function ciScope(){const out=[];const u=me();if(!u||!R.uid)return out;
+  const add=(col,client,id,data,obj)=>{if(id==null||id==='')return;out.push({key:col+'|'+(client||'')+'|'+id,col,client:client||null,id:String(id),data,obj})};
+  if(R.role==='client'){
+    famLocal(u).forEach(m=>add('family',null,m.id,famWire(m),m));
+    (db.events||[]).forEach(e=>{if(e&&e.userId===u.id)add('events',null,e.id,e,e)});
+    (db.feedback||[]).forEach(f=>{if(f&&f.userId===u.id)add('feedback',null,f.id,f,f)});
+    (u.fbSkip||[]).forEach(s=>add('feedback',null,'skip-'+s,{skip:true,sid:s},null));
+  }else if(R.role==='admin'){
+    (db.events||[]).forEach(e=>{const c=e&&ciReal(e.userId);if(c)add('events',c,e.id,e,e)});
+  }
+  return out}
+
+async function ciPush(){if(!R.on||!R.sb||!R.coachId||CI.off||CI.busy||!CI.loaded||CI.key!==CIK())return;CI.busy=true;
+  try{const M=CI.meta;const cur=ciScope();const seen=new Set();const put=[];
+    cur.forEach(x=>{seen.add(x.key);const h=ciHash(x.data);if(M[x.key]!==h)put.push(Object.assign(x,{h}))});
+    /* retraits : seulement ceux demandés ici (bouton Retirer), jamais par simple absence sur cet appareil */
+    const del=Object.keys(CI.dels).filter(k=>!seen.has(k)).map(k=>{const p=k.split('|');return {key:k,col:p[0],client:p[1]||null,id:p.slice(2).join('|')}});
+    Object.keys(CI.dels).forEach(k=>{if(seen.has(k))delete CI.dels[k]});
+    for(let i=0;i<put.length;i+=30){const part=put.slice(i,i+30);
+      const {error}=await R.sb.rpc('ci_put',{p_coach:R.coachId,p_items:part.map(x=>({client:x.client,col:x.col,id:x.id,data:x.data}))});if(error)throw error;
+      part.forEach(x=>{M[x.key]=x.h})}
+    if(del.length){const {error}=await R.sb.rpc('ci_del',{p_coach:R.coachId,p_items:del.map(x=>({client:x.client,col:x.col,id:x.id}))});if(error)throw error;del.forEach(x=>{delete M[x.key];delete CI.dels[x.key]})}
+    if(put.length||del.length)ciMetaSave()}
+  catch(e){console.error(e);if(missing(e))CI.off=true;else if(!CI.warned){CI.warned=true;flash('Famille, avis et compétitions : enregistrement en ligne impossible : '+errTxt(e))}}
+  finally{CI.busy=false}}
+
+async function ciLoad(){if(!R.uid||!R.coachId||!R.sb||CI.off||(R.role!=='client'&&R.role!=='admin'))return;
+  const key=CIK();if(CI.key!==key){CI.key=key;CI.loaded=false;CI.fam={};CI.famById={};ciMetaLoad()}
+  const {data,error}=await R.sb.rpc('ci_get',{p_coach:R.coachId});
+  if(error){console.warn('Famille, avis et compétitions en ligne indisponibles',error.message);if(missing(error))CI.off=true;return}
+  for(let t=0;t<40&&CI.busy;t++)await new Promise(r=>setTimeout(r,120));
+  if(CI.key!==key||R.uid==null)return;
+  const rows=(Array.isArray(data)?data:[]).filter(r=>r&&r.col&&r.id!=null&&r.data&&typeof r.data==='object'&&!CI.dels[r.col+'|'+(R.role==='admin'?(r.client||''):'')+'|'+r.id]);const M=CI.meta;const N={};
+  const local=ciScope();
+  /* pas encore en ligne (jamais envoyé) ou modifié ici depuis le dernier envoi : la copie de cet appareil est gardée, puis envoyée */
+  const keep=local.filter(x=>M[x.key]===undefined||M[x.key]!==ciHash(x.data));const keepK=new Set(keep.map(x=>x.key));
+  const u=me();if(!u)return;
+  if(R.role==='client'){
+    const srv=col=>rows.filter(r=>r.col===col);
+    srv('family').concat(srv('events'),srv('feedback')).forEach(r=>{N[r.col+'||'+r.id]=ciHash(r.data)});
+    /* famille */
+    const famKeep=keep.filter(x=>x.col==='family').map(x=>x.obj);const gone=new Set(famLocal(u).filter(m=>!famKeep.includes(m)).map(m=>m.id));
+    db.users=(db.users||[]).filter(x=>!gone.has(x.id));
+    const others=(u.family||[]).filter(id=>!gone.has(id)&&!famKeep.some(m=>m.id===id));
+    const fromSrv=srv('family').filter(r=>!keepK.has('family||'+r.id)).map(r=>famUser(Object.assign({},r.data,{id:r.data.id||r.id}),u)).filter(m=>!(db.users||[]).some(x=>x.id===m.id));
+    fromSrv.forEach(m=>db.users.push(m));
+    u.family=[...new Set([...others,...fromSrv.map(m=>m.id),...famKeep.map(m=>m.id)])];
+    /* compétitions et camps */
+    const evKeep=keep.filter(x=>x.col==='events').map(x=>x.obj);
+    db.events=(db.events||[]).filter(e=>e&&e.userId!==u.id).concat(srv('events').filter(r=>!keepK.has('events||'+r.id)).map(r=>Object.assign({},r.data,{id:r.data.id||r.id,userId:u.id})),evKeep);
+    /* avis et « Non merci » */
+    const fbKeep=keep.filter(x=>x.col==='feedback'&&x.obj).map(x=>x.obj);
+    db.feedback=(db.feedback||[]).filter(f=>f&&f.userId!==u.id).concat(srv('feedback').filter(r=>!r.data.skip&&!keepK.has('feedback||'+r.id)).map(r=>Object.assign({},r.data,{id:r.data.id||r.id,userId:u.id})),fbKeep);
+    u.fbSkip=[...new Set([...(u.fbSkip||[]),...srv('feedback').filter(r=>r.data.skip&&r.data.sid).map(r=>r.data.sid)])];
+  }else{
+    /* entraîneur : famille de chaque client (lecture), avis reçus, compétitions et camps de ses clients */
+    const fam={},byId={};
+    rows.filter(r=>r.col==='family'&&r.client).forEach(r=>{const d=Object.assign({},r.data,{id:r.data.id||r.id});(fam[r.client]=fam[r.client]||[]).push(d);
+      byId[d.id]={id:d.id,role:'participant',ghost:true,famOf:r.client,guardian:r.client,lien:d.lien||'',email:d.email||'',fiche:d.fiche||{},notes:[],prefs:{},onboarded:true}});
+    CI.fam=fam;CI.famById=byId;ciGhosts();
+    db.feedback=rows.filter(r=>r.col==='feedback').map(r=>Object.assign({},r.data,{id:r.data.id||r.id,userId:r.client||null})).sort((a,b)=>String(b.at||'').localeCompare(String(a.at||'')));
+    const evRows=rows.filter(r=>r.col==='events'&&r.client);evRows.forEach(r=>{N['events|'+r.client+'|'+r.id]=ciHash(Object.assign({},r.data))});
+    const evKeep=keep.filter(x=>x.col==='events').map(x=>x.obj);
+    db.events=(db.events||[]).filter(e=>e&&!ciReal(e.userId)).concat(evRows.filter(r=>!keepK.has('events|'+r.client+'|'+r.id)).map(r=>Object.assign({},r.data,{id:r.data.id||r.id,userId:r.client})),evKeep);
+  }
+  /* ce qui attend d'être envoyé garde son ancienne empreinte : l'envoi qui suit le reconnaît comme modifié */
+  keep.forEach(x=>{if(M[x.key]!==undefined&&N[x.key]!==undefined)N[x.key]=M[x.key];else delete N[x.key]});
+  CI.meta=N;CI.loaded=true;ciMetaSave();fcPersist();
+  if(keep.length)setTimeout(ciPush,80);
+  try{if(R.on&&!R.booting&&!st.modal&&!(document.activeElement&&/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)))render()}catch(e){}}
+
+/* branchements : chargement à la connexion et aux mises à jour, envoi après chaque enregistrement */
+loadCoachSide=(old=>async function(){await old.apply(this,arguments);try{await ciLoad()}catch(e){console.warn('v7.32',e)}})(loadCoachSide);
+loadClientSide=(old=>async function(){await old.apply(this,arguments);try{await ciLoad()}catch(e){console.warn('v7.32',e)}})(loadClientSide);
+syncAll=(old=>async function(){await old.apply(this,arguments);try{await ciLoad()}catch(e){console.warn('v7.32',e)}})(syncAll);
+pushChanges=(old=>async function(){await old.apply(this,arguments);try{await ciPush()}catch(e){console.warn('v7.32',e)}})(pushChanges);
+resetLocal=(old=>function(){old.apply(this,arguments);CI.meta={};CI.key=null;CI.loaded=false;CI.off=false;CI.warned=false;CI.fam={};CI.famById={};CI.dels={};db.feedback=[];
+  db.events=(db.events||[]).filter(e=>e&&e.userId===ADMIN_ID);fcPersist()})(resetLocal);
+/* l'entraîneur retrouve les membres de la famille par leur identifiant (location d'équipement, participants) :
+   ajoutés comme « fantômes » (jamais listés comme clients), remis après chaque rechargement de la liste des clients */
+function ciGhosts(){if(R.role!=='admin')return;db.users=(db.users||[]).filter(u=>u&&!u.famOf);Object.values(CI.famById).forEach(g=>{if(!db.users.some(u=>u.id===g.id))db.users.push(g)})}
+loadClients=(old=>async function(){const r=await old.apply(this,arguments);try{ciGhosts()}catch(e){}return r})(loadClients);
+loadPeople=(old=>async function(){const r=await old.apply(this,arguments);try{ciGhosts()}catch(e){}return r})(loadPeople);
+/* bouton « Retirer » (membre de la famille, compétition ou camp) : le retrait est noté, puis fait en ligne */
+A.famDel=(old=>function(d){try{if(R.on&&R.role==='client'&&d&&d.u)CI.dels['family||'+d.u]=1}catch(e){}return old.apply(this,arguments)})(A.famDel);
+A.evDel=(old=>function(d){try{if(R.on&&d&&d.e){const e=(db.events||[]).find(x=>x.id===d.e);
+  if(e){if(R.role==='client'&&e.userId===me().id)CI.dels['events||'+e.id]=1;else if(R.role==='admin'){const c=ciReal(e.userId);if(c)CI.dels['events|'+c+'|'+e.id]=1}}}}catch(e){}return old.apply(this,arguments)})(A.evDel);
+window.fcItems={load:ciLoad,push:ciPush,state:CI};
+
+/* fiche du client (entraîneur) : sa famille */
+adminClient=(old=>function(u){let h=old.apply(this,arguments);
+  try{if(!R.on||R.role!=='admin'||!u||!u.sid)return h;const L=CI.fam[u.sid]||[];if(!L.length)return h;
+    const row=d=>{const f=d.fiche||{};const g=[f.taille&&f.taille+' cm',f.poids&&f.poids+' kg',f.pointure&&'pointure '+f.pointure].filter(Boolean).join(' · ');
+      return `<article class="card"><div class="row"><h3 data-notr="1">${esc([f.prenom,f.nom].filter(Boolean).join(' ')||'Sans nom')}</h3><span class="pill neutral">${esc(d.lien||'Famille')}</span></div>
+        <dl class="kv"><dt>Naissance</dt><dd>${esc(f.naissance||'—')}</dd><dt>Niveau</dt><dd>${esc([f.niveau,f.technique].filter(Boolean).join(' · ')||'—')}</dd><dt>Grandeur</dt><dd>${esc(g||'—')}</dd>${f.sante?`<dt>Santé</dt><dd data-notr="1">${esc(f.sante)}</dd>`:''}</dl></article>`};
+    const blk=`<h3 style="margin:8px 0 12px">Famille</h3><div class="list" style="margin-bottom:22px">${L.map(row).join('')}</div>`;
+    const marks=['<h3 style="margin:8px 0 12px">'+esc(LB('p.compet'))+'</h3>','<h3 style="margin:8px 0 12px">Réservations</h3>'];
+    for(const m of marks){const i=h.indexOf(m);if(i>=0)return h.slice(0,i)+blk+h.slice(i)}
+    return h+blk}catch(e){console.warn('v7.32 famille',e);return h}})(adminClient);
+
+/* famille : pas de champ courriel en ligne (aucune invitation n'est envoyée à un membre de la famille) */
+famForm=(old=>function(F){const h=old.apply(this,arguments);return R.on?h.replace(/<label class="field"><span>Courriel \(facultatif, adulte\)<\/span>[\s\S]*?<\/label>/,''):h})(famForm);
+
+/* création de compte : client seulement, tant que les entraîneurs invités et les clubs ne sont pas ouverts */
+function cutDiv(h,open){const i=h.indexOf(open);if(i<0)return h;let j=i+open.length,depth=1;
+  while(depth&&j<h.length){const o=h.indexOf('<div',j),c=h.indexOf('</div>',j);if(c<0)return h;if(o>=0&&o<c){depth++;j=o+4}else{depth--;j=c+6}}
+  return h.slice(0,i)+h.slice(j)}
+const proHidden=()=>!PRO_OPEN&&!!R.sb&&!TESTER;
+authV=(old=>function(){const hide=proHidden()&&!invitePending();if(hide){st.authWho='skieur';st.p3sign='prive'}
+  let h=old.apply(this,arguments);if(!hide)return h;
+  try{h=cutDiv(h,'<div class="v7who"');h=cutDiv(h,'<div class="p3signup');h=cutDiv(h,'<div class="v7loginfoot"')}catch(e){console.warn('v7.32 compte',e)}return h})(authV);
+A.authWho=(old=>function(d){if(proHidden()){st.authWho='skieur';st.authMode='signup';st.view='auth';render();window.scrollTo(0,0);return}return old.apply(this,arguments)})(A.authWho);
+
+try{Object.assign(EN5,{"Chaque entraîneur a sa page : son histoire, ses tarifs, ses disponibilités, ses centres et sa météo. Vous réservez et payez en ligne, vous échangez avec lui par messages et vous retrouvez vos cours, vos factures et vos documents au même endroit.":"Each coach has a page: their story, rates, availability, ski centres and weather. You book and pay online, message your coach, and find your lessons, invoices and documents in one place.",
+  "Vous choisissez votre entraîneur, puis vous créez votre compte chez lui. Réservations, paiements par carte, messages, factures et documents : tout vous suit, sur le cellulaire comme à l'ordinateur.":"Choose your coach, then create your account on their page. Bookings, card payments, messages, invoices and documents: everything follows you, on your phone and on your computer.",
+  "Famille":"Family","Santé":"Health"})}catch(e){}
 })();
 })();
 </script>
