@@ -24033,7 +24033,7 @@ document.head.insertAdjacentHTML('beforeend',`<style>
        recherche, « Tout cocher » (liste filtrée) et « Tout retirer » (avec confirmation). Dans la mise en place et la page Centres.
    D6. Calendrier : « + Compétition » dans la barre du calendrier et dans le jour touché (date déjà remplie), import Coupe Québec. */
 {
-const FC_BUILD='2026-12-21-v7.24';                 /* à changer à chaque nouvelle version, avec le fichier version.txt */
+const FC_BUILD='2026-12-23-v7.25';                 /* à changer à chaque nouvelle version, avec le fichier version.txt */
 const FC_BUILD_LBL='21 nov. 2026 · Factures : prix après rabais, export comptable mensuel, factures reçues à valider, logo selon l\'émetteur · Paiements réels v2 (rabais personnels (location gratuite avec carte enregistrée sans frais, part d\'un partenaire, ventes de FidjiCoach : abonnement direct, Athlète Plus, forfaits Solo et Pro); réglage « Web et application », sortie ajoutée à la main, lieu par défaut « Sans lieu précis »; pas de disponibilités en double, prévision du jour du cours, test Ruffier réparé; météo Environnement et Changement climatique Canada, Météo et Centres dans le menu, club retiré de cet appareil à la déconnexion; pied de page FidjiCoach, prix en dollars canadiens, frais estimés 3,1 % + 0,30 $, remboursement complet = cours annulé, paiements désactivés dans la démo, mention CAD sur les factures)';
 window.FC_BUILD=FC_BUILD;
 const C8={newer:null,told:false,hiddenAt:0,sw:null,busy:false};
@@ -25505,6 +25505,13 @@ document.head.insertAdjacentHTML('beforeend',`<style id="fc9maps">
 .fmap.fmon>.fmfb{visibility:hidden}
 .map.fmap.fmon{max-width:none;height:clamp(320px,58vh,560px)}
 .map.fmap.fmon>.fmfb{position:absolute;inset:0;overflow:hidden}
+.qcgrid.qcfull{grid-template-columns:minmax(0,1fr)}
+.qcfull>.map.fmap{max-width:none;margin-top:0}
+.qcfull>.fmap .qcmapbox{border:0;border-radius:0}
+.qcfull .qclist{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));align-content:start}
+.fmpop .maplibregl-popup-content{background:var(--surface);color:var(--ink);border-radius:10px;padding:8px 12px;font:.84rem/1.3 var(--f-body);box-shadow:0 8px 24px rgba(10,25,50,.25)}
+.fmpop .maplibregl-popup-content b,.fmpop .maplibregl-popup-content small{display:block}.fmpop .maplibregl-popup-content small{color:var(--muted)}
+.fmpop .maplibregl-popup-tip{display:none}.fmpop{pointer-events:none}
 .trmap>.fmap{position:absolute;inset:0}
 .trmap>.fmap>.fmfb,.trmap>.fmap>.fmfb>svg{display:block;width:100%;height:100%}
 .fmap .maplibregl-ctrl-attrib{font-size:10px}
@@ -25559,6 +25566,39 @@ mapV=(old=>function(ctx,selId,only){const h=old(ctx,selId,only);
 A.fmDrag=function(d){st.fmDrag=d.c;render();flash('Glissez l\'épingle sur la carte')};
 A.fmDragEnd=function(){st.fmDrag=null;render()};
 
+/* ---------- 1b. « Où skier » : tous les lieux du Québec (et répertoire de l'entraîneur) sur la même vraie carte (23 déc. 2026) ----------
+   Les points sont une couche de la carte (359 lieux), pas des éléments HTML : fluide au zoom, même sur cellulaire. */
+qcMapV=(old=>function(admin){const h=old(admin);
+  try{
+    const list=qcFilter();const home=(typeof ui==='function'&&ui().home)||HOME;const F=st.qcF||{};
+    FM.cfg.qc={kind:'qc',sel:st.qcSel||null,list:list.map(q=>({id:q.id,name:q.n,v:q.v,km:q.km,lat:num(q.lat),lon:num(q.lon),t:qcMine(q)?'mine':q.p&&!q.c?'pon':q.p?'pat':'cla'})).filter(q=>okLL(q.lat,q.lon)),
+      home:home&&okLL(num(home.lat),num(home.lon))?{lat:num(home.lat),lon:num(home.lon),name:home.name||'Point de départ'}:null,
+      me:st.qcMe&&okLL(num(st.qcMe.lat),num(st.qcMe.lon))?{lat:num(st.qcMe.lat),lon:num(st.qcMe.lon)}:null,org:F.org||''};
+    return h.replace(/<div class="qcgrid">(<div class="qcmapbox[\s\S]*?<\/svg><\/div>)/,(m,box)=>`<div class="qcgrid qcfull"><div class="map fmap" data-fm="qc"><div class="fmfb">${box}</div></div>`)}catch(e){console.warn(e);return h}})(qcMapV);
+function fmQcLayers(E){const m=E.map;m.addSource('fc-qc',{type:'geojson',data:{type:'FeatureCollection',features:[]}});
+  const z=(a,b,c)=>['interpolate',['linear'],['zoom'],5,a,9,b,13,c];const by=(on,mine,o)=>['case',['get','on'],on,['==',['get','t'],'mine'],mine,o];
+  m.addLayer({id:'fc-qc',type:'circle',source:'fc-qc',layout:{'circle-sort-key':['get','k']},paint:{
+    'circle-color':['match',['get','t'],'mine',cssv('--accent','#d24a2a'),'pat','#1f6fb2','pon','#8e44ad','#3a9d6a'],
+    'circle-radius':z(by(8,6,4.5),by(11,9,7),by(13,11,9)),
+    'circle-stroke-color':['case',['get','on'],cssv('--ink','#13213a'),'#ffffff'],'circle-stroke-width':z(by(3,1.6,1.2),by(4,2.6,2.2),by(4,3,3))}});
+  /* point le plus proche du curseur ou du doigt (zone un peu plus large que le point) */
+  const near=(p,r)=>{const L=m.queryRenderedFeatures([[p.x-r,p.y-r],[p.x+r,p.y+r]],{layers:['fc-qc']});let b=null,bd=1e9;
+    L.forEach(f=>{const q=m.project(f.geometry.coordinates);const d=Math.hypot(q.x-p.x,q.y-p.y);if(d<bd){bd=d;b=f}});return b};
+  E.pop=new E.ml.Popup({closeButton:false,closeOnClick:false,offset:12,maxWidth:'260px',className:'fmpop'});
+  m.on('mousemove',ev=>{const f=near(ev.point,3);m.getCanvas().style.cursor=f?'pointer':'';const id=f?f.properties.id:null;if(id===E.hov)return;E.hov=id;
+    if(!f){E.pop.remove();return}const p=f.properties;const T={mine:'',pat:'classique et patin',cla:'classique seulement',pon:'patin seulement'}[p.t];
+    E.pop.setLngLat(f.geometry.coordinates).setHTML(`<b>${esc(p.name)}</b><small>${esc(p.v)} · ${esc(String(p.km))} km${T?' · '+T:''}</small>`).addTo(m)});
+  m.on('mouseout',()=>{E.hov=null;E.pop.remove()});
+  m.on('click',ev=>{const f=near(ev.point,10);if(!f)return;E.hov=null;E.pop.remove();A.qcSel({q:f.properties.id})})}
+function fmQc(E,C){fmClear(E);const m=E.map;if(!m.getSource('fc-qc'))fmQcLayers(E);const B=new E.ml.LngLatBounds();
+  m.getSource('fc-qc').setData({type:'FeatureCollection',features:C.list.map(q=>({type:'Feature',properties:{id:q.id,name:q.name,v:q.v,km:q.km,t:q.t,on:q.id===C.sel,k:q.id===C.sel?2:q.t==='mine'?1:0},geometry:{type:'Point',coordinates:[q.lon,q.lat]}}))});
+  if(C.home)fmMk(E,elOf(`<span class="fmhome" title="${esc(C.home.name)}" aria-label="Point de départ : ${esc(C.home.name)}">⌂</span>`),[C.home.lon,C.home.lat]).getElement().style.pointerEvents='none';
+  if(C.me)fmMk(E,elOf('<span class="fmme" aria-label="Ma position"><i></i><b></b></span>'),[C.me.lon,C.me.lat]).getElement().style.pointerEvents='none';
+  C.list.forEach(q=>B.extend([q.lon,q.lat]));if(C.org==='me'&&C.me)B.extend([C.me.lon,C.me.lat]);
+  const sig=C.org+'|'+C.list.map(q=>q.id).sort().join(',');
+  if(E.fitSig!==sig){E.fitSig=sig;E.selSeen=C.sel;if(!B.isEmpty())m.fitBounds(B,{padding:{top:40,bottom:40,left:30,right:50},maxZoom:12,duration:0})}
+  else if(C.sel!==E.selSeen){E.selSeen=C.sel;const s=C.list.find(q=>q.id===C.sel);if(s&&!m.getBounds().contains([s.lon,s.lat]))m.easeTo({center:[s.lon,s.lat],duration:500})}}
+
 /* ---------- 2. cartes des sentiers (fiche d'un centre, Mon entraînement…) : nouveau fond « Carte » ---------- */
 if(!st.trStyle||st.trStyle==='sat'||st.trStyle==='routes')st.trStyle='carte';
 if(!st.ctrStyle||st.ctrStyle==='sat'||st.ctrStyle==='routes')st.ctrStyle='carte';
@@ -25611,7 +25651,7 @@ function fmAttach(ml,p){const key=p.dataset.fm;const cfg=FM.cfg[key];if(!cfg)ret
       dragRotate:true,pitchWithRotate:false,touchPitch:false,maxZoom:18})}
     catch(e){console.warn('Carte interactive impossible (WebGL?)',e);el.remove();return}
     map.addControl(new ml.NavigationControl({showCompass:true,visualizePitch:false}),'bottom-right');
-    if(cfg.kind==='ctr')map.addControl(new ml.FullscreenControl(),'top-right');
+    if(cfg.kind!=='trail')map.addControl(new ml.FullscreenControl(),'top-right');
     E=FM.maps[key]={key,map,el,ml,dark:isDark(),ready:false,fitSig:null,mk:[],used:Date.now()};
     map.on('load',()=>{E.ready=true;fmLayers(E);const pp=E.el.parentElement;if(pp)pp.classList.add('fmon');map.resize();fmData(E)});
     map.on('error',ev=>{if(!E.ready)console.warn('Carte :',ev&&ev.error&&ev.error.message)});
@@ -25644,7 +25684,7 @@ function fmClear(E){E.mk.forEach(M=>{try{M.remove()}catch(e){}});E.mk=[];E.me=nu
 const elOf=h=>{const t=document.createElement('div');t.innerHTML=h.trim();return t.firstElementChild};
 
 /* contenu de la carte selon sa configuration */
-function fmData(E){const C=FM.cfg[E.key];if(!C||!E.ready)return;try{(C.kind==='ctr'?fmCtr:fmTrail)(E,C)}catch(e){console.warn(e)}}
+function fmData(E){const C=FM.cfg[E.key];if(!C||!E.ready)return;try{(C.kind==='ctr'?fmCtr:C.kind==='qc'?fmQc:fmTrail)(E,C)}catch(e){console.warn(e)}}
 
 function fmCtr(E,C){fmClear(E);const m=E.map;const B=new E.ml.LngLatBounds();
   E.map.getSource('fc-trails').setData({type:'FeatureCollection',features:[]});E.map.getSource('fc-trk').setData({type:'FeatureCollection',features:[]});
