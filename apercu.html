@@ -4833,7 +4833,7 @@ function avisV(){const L=(db.feedback||[]).slice();if(!L.length)return '<div cla
   const avg=k=>{const v=L.map(f=>f[k]).filter(x=>x);return v.length?(v.reduce((a,b)=>a+b,0)/v.length):null};const np=L.map(f=>f.nps).filter(x=>x!=null);const nps=np.length?Math.round((np.filter(x=>x>=9).length-np.filter(x=>x<=6).length)/np.length*100):null;
   return `<div class="stats"><div class="stat"><b>${L.length}</b><span>avis reçus</span></div><div class="stat"><b>${avg('global')?avg('global').toFixed(1).replace('.',',')+' / 5':'—'}</b><span>satisfaction générale</span></div><div class="stat"><b>${nps!=null?(nps>0?'+':'')+nps:'—'}</b><span>score de recommandation (NPS)</span></div></div>
   <div class="panel" style="border-top-color:var(--line)"><span class="eyebrow">Moyennes</span>${FBQ.map(([k,l])=>{const a=avg(k);return `<div class="fbbar"><span>${l}</span><span class="bar"><i style="width:${a?a/5*100:0}%"></i></span><b>${a?a.toFixed(1).replace('.',','):'—'}</b></div>`}).join('')}</div>
-  <h3 class="sech">Commentaires</h3><div class="list">${L.map(f=>{const b=B(f.bid);const s=b&&b.sessions.find(x=>x.id===f.sid);return `<article class="card"><div class="row"><b>${f.anon?'Anonyme':`<button class="linkbtn" data-a="openClient" data-u="${f.userId}">${esc(name(userById(f.userId)))}</button>`}</b><span class="muted small">${esc(f.at)}${s?' · cours du '+dfmt(s.date):''}${b?' · '+esc(b.lieu):''}</span></div>
+  <h3 class="sech">Commentaires</h3><div class="list">${L.map(f=>{const b=B(f.bid);const s=b&&b.sessions.find(x=>x.id===f.sid);return `<article class="card"><div class="row"><b>${f.anon?'Anonyme':`<button class="linkbtn" data-a="openClient" data-u="${f.userId}">${esc(name(userById(f.userId)))}</button>`}</b><span class="muted small">${f.anon?'':esc(f.at||'')+(s?' · cours du '+dfmt(s.date):'')+(b?' · '+esc(b.lieu):'')}</span></div>
     <p class="small">${FBQ.filter(([k])=>f[k]).map(([k,l])=>`${l.split(' (')[0]} : <b>${f[k]}/5</b>`).join(' · ')}${f.nps!=null?` · Recommandation : <b>${f.nps}/10</b>`:''}</p>${f.like?`<p data-notr="1"><b>Aimé :</b> ${esc(f.like)}</p>`:''}${f.better?`<p data-notr="1"><b>À améliorer :</b> ${esc(f.better)}</p>`:''}</article>`}).join('')}</div>`}
 
 /* ---------- Données d'exemple ---------- */
@@ -7052,7 +7052,7 @@ sheetsFrom=(old=>function(d){const S=old(d);const U=id=>d.users.find(u=>u.id===i
   const prog=[...(d.results||[]).map(r=>({'Type':'Résultat','Client':N(U(r.userId)),'Test ou objectif':r.test,'Date':r.date,'Valeur':r.value,'Note':r.note||''})),...(d.goals||[]).map(g=>({'Type':'Objectif','Client':N(U(g.userId)),'Test ou objectif':g.text,'Date':g.date,'Valeur':g.done?'Atteint':'En cours','Note':''}))];
   const evs=(d.events||[]).map(e=>({'Client':N(U(e.userId)),'Type':e.kind,'Titre':e.title,'Du':e.date,'Au':e.end||'','Lieu':e.lieu||'','Objectif':e.goal||''}));
   const vids=(d.videos||[]).map(v=>({'Client':N(U(v.userId)),'Titre':v.title,'Discipline':v.disc||'','Date':v.date,'Commentaires':(v.notes||[]).map(n=>typeof n==='string'?n:(n.t||n.text||'')).join(' | ')}));
-  const avis=(d.feedback||[]).map(f=>({'Date':f.at,'Client':f.anon?'Anonyme':N(U(f.userId)),'Note globale':f.global,'Recommande (0-10)':f.nps,'Aimé':f.like||'','À améliorer':f.better||''}));
+  const avis=(d.feedback||[]).map(f=>({'Date':f.anon?'':(f.at||''),'Client':f.anon?'Anonyme':N(U(f.userId)),'Note globale':f.global,'Recommande (0-10)':f.nps,'Aimé':f.like||'','À améliorer':f.better||''}));
   const perso=(d.perso||[]).map(p=>({'Date':p.date,'Début':p.start,'Fin':p.end,'Titre':p.title}));
   const nl=(d.newsletter||[]).map(n=>({'Courriel':n.email,'Inscrit le':n.at,'Source':n.source||''}));
   const reg=[['Entraîneur',JSON.stringify(((d.settings||{}).ui||{}).coach||{})],['Point de départ',JSON.stringify(((d.settings||{}).ui||{}).home||{})],['Frais de déplacement',JSON.stringify((d.settings||{}).travel||{})],['Sport',((d.settings||{}).sport||{}).name||''],['Sauvegardes',JSON.stringify(Object.fromEntries(Object.entries((d.settings||{}).backup||{}).filter(([k])=>k!=='dest')))]].map(([k,v])=>({'Réglage':k,'Valeur':v}));
@@ -24051,7 +24051,7 @@ document.head.insertAdjacentHTML('beforeend',`<style>
        recherche, « Tout cocher » (liste filtrée) et « Tout retirer » (avec confirmation). Dans la mise en place et la page Centres.
    D6. Calendrier : « + Compétition » dans la barre du calendrier et dans le jour touché (date déjà remplie), import Coupe Québec. */
 {
-const FC_BUILD='2026-12-23-v7.32';                 /* à changer à chaque nouvelle version, avec le fichier version.txt */
+const FC_BUILD='2026-12-23-v7.33';                 /* à changer à chaque nouvelle version, avec le fichier version.txt */
 const FC_BUILD_LBL='21 nov. 2026 · Factures : prix après rabais, export comptable mensuel, factures reçues à valider, logo selon l\'émetteur · Paiements réels v2 (rabais personnels (location gratuite avec carte enregistrée sans frais, part d\'un partenaire, ventes de FidjiCoach : abonnement direct, Athlète Plus, forfaits Solo et Pro); réglage « Web et application », sortie ajoutée à la main, lieu par défaut « Sans lieu précis »; pas de disponibilités en double, prévision du jour du cours, test Ruffier réparé; météo Environnement et Changement climatique Canada, Météo et Centres dans le menu, club retiré de cet appareil à la déconnexion; pied de page FidjiCoach, prix en dollars canadiens, frais estimés 3,1 % + 0,30 $, remboursement complet = cours annulé, paiements désactivés dans la démo, mention CAD sur les factures)';
 window.FC_BUILD=FC_BUILD;
 const C8={newer:null,told:false,hiddenAt:0,sw:null,busy:false};
@@ -25487,7 +25487,7 @@ window.fcInvLogo=fcInvLogo;
       famille disparaissait dès que la page était rechargée.
       - Client : sa famille, ses compétitions et camps, ses avis (et les « Non merci ») le suivent sur tous ses appareils.
       - Entraîneur : la famille paraît dans la fiche du client, les avis dans « Avis des clients » (un avis anonyme arrive
-        sans le nom du client), les compétitions et camps dans la fiche du client; il peut en ajouter ou en retirer.
+        sans le nom du client et, depuis la v7.33, sans le cours, la date ni le lieu : la base ne les envoie plus), les compétitions et camps dans la fiche du client; il peut en ajouter ou en retirer.
       - Avis dans la cloche (avec poussée) : nouvel avis, compétition ou camp ajouté (créés par la base).
    2. Création de compte : les choix « Entraîneur », « Club », « Mon club » et « Les deux » sont cachés tant qu'il n'y a
       ni club ni Stripe Connect réel (PRO_OPEN). Un entraîneur invité garde son parcours par lien.
