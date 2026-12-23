@@ -1,5 +1,11 @@
 <!doctype html><html><head>
 <script>/* Spotify : retour de la page d'autorisation (8 nov. 2026), capté avant le reste de la page */try{(function(){var q=new URLSearchParams(location.search),s=q.get('state');if(s&&/^fcsp\./.test(s)&&(q.get('code')||q.get('error'))){sessionStorage.setItem('fc-sp-ret',JSON.stringify({code:q.get('code'),error:q.get('error'),state:s}));['code','state','error'].forEach(function(k){q.delete(k)});var r=q.toString();history.replaceState(null,'',location.pathname+(r?'?'+r:'')+location.hash)}})()}catch(e){}</script><script>/* Corrections 21 : session gardée sur l'appareil → on cache la page de démo jusqu'au voile « Connexion… » (fini le flash au changement d'entraîneur) */try{(function(){var h=false;for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&/^sb-.*-auth-token$/.test(k)&&localStorage.getItem(k)){h=true;break}}if(h){var d=document.documentElement;d.classList.add('fcpre');setTimeout(function(){d.classList.remove('fcpre')},15000)}})()}catch(e){}</script><style>html.fcpre body>*:not(#fc8boot){visibility:hidden!important}html.fcpre body{background:#f4f7fb!important}@media (prefers-color-scheme:dark){html.fcpre body{background:#0b1a2e!important}}</style><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><title>FidjiCoach</title>
+<script>/* v7.27 (23 déc. 2026) : écran de chargement tant que les vraies données de l'entraîneur ne sont pas arrivées.
+   Avant, la page montrait un instant le contenu d'exemple (partenaires fictifs, forfaits mensuels). Mode testeur : rien ne change. */
+(function(){var H=document.documentElement,on=true;try{on=localStorage.getItem('fc-testeur')!=='1'&&!/testeur=/.test(location.href)}catch(e){}
+var g=window.fcGate={on:on,lift:function(){if(!g.on)return;g.on=false;clearTimeout(g.t);H.classList.remove('fc-wait','fc-waitko');var w=document.getElementById('fcWait');if(w)w.remove()},
+fail:function(){if(g.on)H.classList.add('fc-waitko')}};
+if(on){H.classList.add('fc-wait');g.t=setTimeout(g.fail,15000)}})()</script>
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="theme-color" content="#13325b">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1096,6 +1102,10 @@ svg[data-pz]:active{cursor:grabbing}
 .rpe button.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
 </style>
 
+<style>#fcWait{display:none}.fc-wait #fcWait{display:flex;position:fixed;inset:0;z-index:60;background:#13325b;color:#fff;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;text-align:center;font-family:Figtree,system-ui,sans-serif}
+.fc-wait #app{visibility:hidden}#fcWait img{width:72px;height:72px;border-radius:16px}#fcWait p{margin:0}#fcWait .ko{display:none}.fc-waitko #fcWait .ko{display:block}.fc-waitko #fcWait .wt{display:none}
+#fcWait button{font:inherit;font-weight:600;border-radius:999px;padding:10px 20px;margin:14px 5px 0;border:1px solid #fff;background:transparent;color:#fff;cursor:pointer}#fcWait button.go{background:#d24a2a;border-color:#d24a2a}</style>
+<div id="fcWait" role="status"><img src="/icon-192.png" alt="FidjiCoach"><p class="wt">Chargement…</p><div class="ko"><p>La page met du temps à charger. Vérifiez votre connexion Internet.</p><button type="button" class="go" onclick="location.reload()">Réessayer</button><button type="button" onclick="fcGate.lift()">Continuer quand même</button></div></div>
 <div id="app"></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
@@ -3925,7 +3935,11 @@ const UI0={palette:'nuit',en:false,labels:{},coach:{name:'Colin Christophe',tel:
 const ui=()=>{const s=db.settings;if(!s.ui)s.ui=JSON.parse(JSON.stringify(UI0));const u=s.ui;['labels','coach','home'].forEach(k=>{if(!u[k])u[k]=JSON.parse(JSON.stringify(UI0[k]))});return u};
 const mItem=k=>MENU.find(m=>m[0]===k);
 const shown=k=>{const m=mItem(k);if(!m)return true;if(m[4])return true;const l=ui().labels[k];return !(l&&l.show===false)};
-const feat=f=>shown({location:'w.location',meteo:'nav.meteo',apropos:'nav.apropos',centres:'nav.centres',plans:'p.plans',compet:'p.compet',docs:'p.docs',parrain:'p.parrain',cal:'tab.cal',public:'w.public'}[f]);
+/* v7.27 : la location n'est montrée au public et aux clients que si l'entraîneur a au moins un article en ligne (ou si le client a déjà une location).
+   L'entraîneur garde sa section Équipement. */
+const locPub=()=>{try{const F=window.fcReal;if(!F||F.role==='admin'||st.p3on)return true;if((db.inventory||[]).some(i=>i&&i.actif!==false))return true;
+  const u=me();return !!(u&&(db.rentals||[]).some(r=>r.userId===u.id&&!r.cancelled))}catch(e){return true}};
+const feat=f=>(f!=='location'||locPub())&&shown({location:'w.location',meteo:'nav.meteo',apropos:'nav.apropos',centres:'nav.centres',plans:'p.plans',compet:'p.compet',docs:'p.docs',parrain:'p.parrain',cal:'tab.cal',public:'w.public'}[f]);
 let LANG=null;try{LANG=localStorage.getItem('ccsf-lang')}catch(e){}
 const lang=()=>curLang();
 const LB=k=>{const m=mItem(k);const l=ui().labels[k]||{};return lang()==='en'?(l.en||m[2]):(l.fr||m[1])};
@@ -20963,7 +20977,7 @@ function applyPub(d){if(!d||!d.ctypes)return;
   if(s.grpMin!=null)db.settings.grpMin=s.grpMin;if(s.grpMax!=null)db.settings.grpMax=s.grpMax}
 async function loadPub(){if(!R.coachId)return null;
   const {data}=await R.sb.from('coach_public').select('data,updated_at').eq('coach_id',R.coachId).maybeSingle();
-  if(data){applyPub(data.data);R.pubAt=data.updated_at}return data}
+  if(data){applyPub(data.data);R.pubAt=data.updated_at;R.pubReady=true}return data}
 
 /* --- disponibilités --- */
 function slotsPayload(){const t=today();return (db.slots||[]).filter(s=>s.date>=t&&s.start&&s.end&&s.end>s.start).map(s=>({k:String(s.id),d:s.date,s:s.start,e:s.end})).sort((a,b)=>(a.d+a.s).localeCompare(b.d+b.s))}
@@ -21343,8 +21357,9 @@ async function bootReal(){
   R.sb.auth.onAuthStateChange((ev)=>{if(ev==='PASSWORD_RECOVERY'){pw.hidden=false;document.body.style.overflow='hidden'}
     if(ev==='SIGNED_OUT'&&R.on){resetLocal();st.view='home';render()}});
   const {data:{session}}=await R.sb.auth.getSession();
-  if(session){if(await loadMe()){stampTerms();if(st.view==='home'||st.view==='auth'){st.view=R.role==='admin'?'admin':'client';st.tab=R.role==='admin'?'today':(me().onboarded?'accueil':null)}render()}}
-  else{if(!R.on&&!R.booting)resetLocal();try{const {data:c}=await R.sb.from('coaches').select('id,owner_id,slug,nom_affiche,sport,ville_depart').eq('slug',fcSlug()).maybeSingle();R.coachId=c&&c.id;R.coachRow=c||null;if(R.coachId){await loadPub();fcIdent();render()}}catch(e){console.warn(e)}render()}}
+  let okMe=false;if(session){try{okMe=await loadMe()}catch(e){console.error(e)}}
+  if(okMe){{stampTerms();if(st.view==='home'||st.view==='auth'){st.view=R.role==='admin'?'admin':'client';st.tab=R.role==='admin'?'today':(me().onboarded?'accueil':null)}render()}}
+  else{if(!session&&!R.on&&!R.booting)resetLocal();try{const {data:c}=await R.sb.from('coaches').select('id,owner_id,slug,nom_affiche,sport,ville_depart').eq('slug',fcSlug()).maybeSingle();R.coachId=c&&c.id;R.coachRow=c||null;if(R.coachId){await loadPub();fcIdent();render()}}catch(e){console.warn(e)}render()}}
 
 
 /* ================= Étape 6 : notifications en ligne, comptabilité nette, mode Stripe =================
@@ -24036,7 +24051,7 @@ document.head.insertAdjacentHTML('beforeend',`<style>
        recherche, « Tout cocher » (liste filtrée) et « Tout retirer » (avec confirmation). Dans la mise en place et la page Centres.
    D6. Calendrier : « + Compétition » dans la barre du calendrier et dans le jour touché (date déjà remplie), import Coupe Québec. */
 {
-const FC_BUILD='2026-12-23-v7.26';                 /* à changer à chaque nouvelle version, avec le fichier version.txt */
+const FC_BUILD='2026-12-23-v7.27';                 /* à changer à chaque nouvelle version, avec le fichier version.txt */
 const FC_BUILD_LBL='21 nov. 2026 · Factures : prix après rabais, export comptable mensuel, factures reçues à valider, logo selon l\'émetteur · Paiements réels v2 (rabais personnels (location gratuite avec carte enregistrée sans frais, part d\'un partenaire, ventes de FidjiCoach : abonnement direct, Athlète Plus, forfaits Solo et Pro); réglage « Web et application », sortie ajoutée à la main, lieu par défaut « Sans lieu précis »; pas de disponibilités en double, prévision du jour du cours, test Ruffier réparé; météo Environnement et Changement climatique Canada, Météo et Centres dans le menu, club retiré de cet appareil à la déconnexion; pied de page FidjiCoach, prix en dollars canadiens, frais estimés 3,1 % + 0,30 $, remboursement complet = cours annulé, paiements désactivés dans la démo, mention CAD sur les factures)';
 window.FC_BUILD=FC_BUILD;
 const C8={newer:null,told:false,hiddenAt:0,sw:null,busy:false};
@@ -25136,7 +25151,15 @@ window.fcPwaHooks={loadNotifs,nAny,syncAll,errTxt};
 pubData=(old=>function(){const d=old();try{if(R.role==='admin'&&window.FC26invLogo)d.invLogo=window.FC26invLogo}catch(e){}return d})(pubData);
 window.FC26logoSrc=()=>{try{const S=show9()||{};return S.logo||brand('color')}catch(e){return ''}};
 window.FC26pubSync=()=>{try{R.snap.pub=null;queueSync()}catch(e){}};
-R.bootP=bootReal();R.bootP.then(stripeReturn).catch(e=>console.error(e));
+/* v7.27 : fin de l'écran de chargement */
+try{if(db.cm12&&Array.isArray(db.cm12.sp))db.cm12.sp=db.cm12.sp.filter(x=>!/\(exemple\)/i.test(String(x&&x.n||'')))}catch(e){}
+const gateEnd=()=>{const G=window.fcGate;if(!G||!G.on)return;
+  if(R.on||R.pubReady||platMode()||(db.session&&navigator.onLine===false)){G.lift();return}
+  db.subPlans=[];try{render()}catch(e){}G.fail()};
+R.bootP=bootReal();R.bootP.then(gateEnd,gateEnd);
+/* site FidjiCoach sans entraîneur choisi ni connexion : rien à attendre */
+try{if(platMode()&&!Object.keys(localStorage).some(k=>/^sb-.*-auth-token/.test(k))&&!/(access_token|token_hash|code)=/.test(location.href))setTimeout(()=>{if(window.fcGate)fcGate.lift()},0)}catch(e){}
+R.bootP.then(stripeReturn).catch(e=>console.error(e));
 /* ================= Corrections 27 (9 nov. 2026) : abonnements directs FidjiCoach (clients sans entraîneur) =================
    L'entraîneur caché « FidjiCoach » (platform_direct) vend un forfait tout-en-un : 15 $/mois ou 162 $/an.
    Côté client : pas de réservation ni de messages; Mon abonnement, plan, musculation, étirements, test Ruffier.
@@ -28498,7 +28521,7 @@ const isEx=c=>c&&(/\(exemple\)/i.test(c.cond||'')||/exemple/i.test(c.condMaj||''
 function cleanCentres(){try{let ch=0;(db.centres||[]).forEach(c=>{if(isEx(c)){c.etat='';c.damage='';c.ouvertes='';c.cond='';c.condMaj='';ch++}});if(ch&&typeof save==='function')save();return ch}catch(e){return 0}}
 window.fcCleanCentres=cleanCentres;
 render=(old=>function(){cleanCentres();return old.apply(this,arguments)})(render);
-const realOn=()=>!!(window.fcReal&&window.fcReal.on);
+const realOn=()=>!!window.fcReal; /* v7.27 : aussi pour les visiteurs sans compte */
 const key=(la,lo)=>Number(la).toFixed(2)+','+Number(lo).toFixed(2);
 const NONE=()=>({t:'–',min:'–',max:'–',cond:'Météo indisponible',neige:'',vent:'',days:[],none:true});
 wxFor=(old=>function(c){const w=old(c);if(!realOn())return w;try{const S=window.fcWx&&window.fcWx.state;if(S&&c&&S.map&&S.map[key(c.lat,c.lon)]===w)return w}catch(e){}return NONE()})(wxFor);
