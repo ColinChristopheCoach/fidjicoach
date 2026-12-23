@@ -23919,7 +23919,7 @@ function rotGrid(g){if(g.dataset.fcwk)return;const kids=[...g.children];const hi
   if(hs.length<7||!hs.every(isDow)||!/^(l|lun|mo|mon)/i.test(String(hs[0].textContent||'').trim()))return;
   g.dataset.fcwk='0';const cells=kids.slice(hi+7);const full=cells.length>0&&cells.length%7===0;g.insertBefore(hs[6],hs[0]);
   let k=0;while(k<cells.length&&isFill(cells[k]))k++;
-  const mk=ref=>{const el=document.createElement(ref?ref.tagName:'span');if(ref&&ref.classList.contains('p3d'))el.className='p3d out';else if(ref&&ref.classList.contains('v5cell'))el.className='v5cell nil';el.setAttribute('aria-hidden','true');return el};
+  const mk=ref=>{const el=document.createElement(ref&&ref.tagName!=='BUTTON'?ref.tagName:'span');if(ref&&ref.classList.contains('p3d'))el.className='p3d out';else if(ref&&ref.classList.contains('v5cell'))el.className='v5cell nil';el.setAttribute('aria-hidden','true');return el};
   if(k>=6&&cells.length>6){for(let i=0;i<6;i++)cells[i].remove();cells.splice(0,6)}
   else{const f=mk(cells[0]);g.insertBefore(f,cells[0]||null);cells.unshift(f)}
   if(full&&cells.length%7){const rem=cells.length%7;const tail=cells.slice(-rem);if(tail.every(isFill))tail.forEach(x=>x.remove());else for(let i=rem;i<7;i++)g.appendChild(mk(cells[cells.length-1]))}}
@@ -24051,7 +24051,7 @@ document.head.insertAdjacentHTML('beforeend',`<style>
        recherche, « Tout cocher » (liste filtrée) et « Tout retirer » (avec confirmation). Dans la mise en place et la page Centres.
    D6. Calendrier : « + Compétition » dans la barre du calendrier et dans le jour touché (date déjà remplie), import Coupe Québec. */
 {
-const FC_BUILD='2026-12-23-v7.30';                 /* à changer à chaque nouvelle version, avec le fichier version.txt */
+const FC_BUILD='2026-12-23-v7.31';                 /* à changer à chaque nouvelle version, avec le fichier version.txt */
 const FC_BUILD_LBL='21 nov. 2026 · Factures : prix après rabais, export comptable mensuel, factures reçues à valider, logo selon l\'émetteur · Paiements réels v2 (rabais personnels (location gratuite avec carte enregistrée sans frais, part d\'un partenaire, ventes de FidjiCoach : abonnement direct, Athlète Plus, forfaits Solo et Pro); réglage « Web et application », sortie ajoutée à la main, lieu par défaut « Sans lieu précis »; pas de disponibilités en double, prévision du jour du cours, test Ruffier réparé; météo Environnement et Changement climatique Canada, Météo et Centres dans le menu, club retiré de cet appareil à la déconnexion; pied de page FidjiCoach, prix en dollars canadiens, frais estimés 3,1 % + 0,30 $, remboursement complet = cours annulé, paiements désactivés dans la démo, mention CAD sur les factures)';
 window.FC_BUILD=FC_BUILD;
 const C8={newer:null,told:false,hiddenAt:0,sw:null,busy:false};
@@ -28640,5 +28640,12 @@ if(tok!=null){
 }
 @media (min-width:1072px){.fidji:not(.fjin){max-width:none}.fidji:not(.fjin) p{max-width:95ch}}
 @media (min-width:1500px){.v5grid,.v6.adm.v5 .admgrid{grid-template-columns:280px minmax(0,1fr);gap:32px}}
+</style>
+<style>
+/* v7.31 (23 déc. 2026) : marge intérieure des blocs-formulaires (Centres, Infolettre, Prix de location…), bouton « Ajouter » des champs personnalisés à sa taille normale */
+.panel.fs{padding:20px;border:1px solid var(--line);align-content:start}
+@media (max-width:560px){.panel.fs{padding:14px}}
+input[type=url]{font:inherit;width:100%;min-width:0;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink)}
+#cfieldForm.refbox{align-items:center}#cfieldForm .btn{align-self:center;height:auto}
 </style>
 </body></html>
